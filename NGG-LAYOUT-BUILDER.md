@@ -86,6 +86,14 @@ https://ngg-builder-<hash>.vercel.app
 2. `cd n26/tools && python3 recv.py .` แล้ววาง `capture.js` ใน console ของหน้า prototype → ได้ `dom.json`
 3. แก้ชื่อไฟล์ CSS ใน `css.cjs` ให้ตรงกับ `<link>` ใน `out/index.html` แล้ว `node css.cjs n26.css`
 4. `python3 build.py` → เขียน `n26/home.js`, `n26/n26.css`, คัดลอกรูป (ถ้าข้อความไหนหาไม่เจอจะขึ้น `!`)
+5. **หน้าแบรนด์** (`out/collection.html`): `python3 recv.py .` แล้วรันโค้ด capture ใน console หน้า collection (กว้าง 1440) ให้ POST `brand.json` → `python3 build_brand.py` เขียน `n26/brand.js`
+6. เปลี่ยนเลข `?v=` ของ `n26/n26.css`, `n26/home.js`, `n26/brand.js` ใน `ngg-layout-builder.html` ทุกครั้งที่ไฟล์เหล่านี้เปลี่ยน ไม่งั้นเบราว์เซอร์ของทีมจะใช้ไฟล์เก่าจาก cache
+
+### 🏷 หน้าแบรนด์ 2026 (เช่น Zoullink)
+- เทมเพลต **NGG หน้าแบรนด์ 2026 (วางแผนถ่าย)** อยู่ในแท็บ หน้ารายการสินค้า ของหน้าต่าง ใหม่
+- section: Header + breadcrumb → แบนเนอร์แบรนด์ (Desktop 1440:437 / มือถือ 16:9) → แนะนำแบรนด์ → รูปกว้าง 16:9 → ย่อหน้า → รูปตั้ง 4:5 ×2 → รูปจัตุรัส ×3 → ข้อความ+รูป 4:5 (2 บล็อกสลับฝั่ง) → รายการสินค้า → Footer
+- ชื่อแบรนด์ ข้อความ และคำบรรยายแก้ได้ใน Inspector ใช้เทมเพลตเดียวกันกับ D'shine / Gemalyn ได้
+- การ์ดสินค้าใช้แพ็กช็อตจากเว็บจริง ไม่อยู่ใน shot list
 
 ### 👁 Preview (แบบ WordPress)
 - ปุ่ม **Preview** ใน topbar เปิดหน้าเว็บเต็มในแท็บใหม่ (`?preview=1`) ไม่มีกรอบ builder / guides / ปุ่มสลับสไลด์

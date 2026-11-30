@@ -5,7 +5,7 @@
 const postcss = require('/Users/thitisan.se/NGG/node_modules/postcss');
 const fs = require('fs');
 const dir = '/Users/thitisan.se/NGG 2026/ngg-web-prototype/out/next/static/css/';
-const files = ['83a38ceaed71bd99.css', 'cf273220d6f67c55.css', '5074eba224ac9cc9.css'];
+const files = ['83a38ceaed71bd99.css', 'cf273220d6f67c55.css', '5074eba224ac9cc9.css', '5fca6158e165662a.css'];  // base, ui, home, collection
 const S = '.n26site';
 function scopeSel(sel) {
   sel = sel.trim();
