@@ -10,6 +10,9 @@
 <!-- html2canvas-pro is a maintained fork with proper support for modern CSS
      (aspect-ratio, CSS grid, color functions). Used for JPG export. -->
 <script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js" defer></script>
+<!-- NGG 2026 prototype CSS (scoped to .n26site, @media → @container n26) + homepage markup -->
+<link rel="stylesheet" href="n26/n26.css">
+<script src="n26/home.js"></script>
 <style>
 @font-face { font-family: "Moret"; src: url("fonts/Moret-Book.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "NGG FONT"; src: url("fonts/NGGFONT-Regular.woff2") format("woff2"); font-weight: 100 500; font-style: normal; font-display: swap; }
@@ -680,6 +683,16 @@ body.space-down .canvas-scroll *, body.panning .canvas-scroll * { pointer-events
 .g-shot { position: absolute; z-index: 4; left: 6px; bottom: 6px; font: 500 9px 'JetBrains Mono', monospace; color: #fff; background: rgba(15,17,21,.72); padding: 2px 6px; border-radius: 2px; pointer-events: none; }
 .g-shot.is-supplied { background: rgba(120,120,120,.85); }
 .vp-mobile .g-safe span, .vp-mobile .g-nav span, .vp-mobile .g-shot { font-size: 8px; }
+/* NGG 2026 sections render prototype markup: each viewport frame is the container its CSS queries */
+.vp-frame, .pv-frame { container: n26 / inline-size; }
+.n26site { position: relative; }
+.n26site .section { font-family: inherit; color: inherit; position: static; }
+.n26site .n26-slot { cursor: pointer; }
+html.preview-mode .n26site .n26-slot { cursor: default; }
+.section.selected .n26site img.n26-slot { outline: 1px dashed rgba(170,24,44,.5); outline-offset: -1px; }
+.g-layer { position: absolute; z-index: 5; pointer-events: none; }
+.g-layer .ph-warn { left: auto; right: 6px; }
+.g-layer .ph-fallback { top: auto; bottom: 30px; }
 /* white copy sits on these placeholders → dark empty state, spec label tucked top-right */
 .h26-dark .ph:not(.has-image) { background: #3b2a2d; border-color: #5a4448; align-items: flex-end; justify-content: flex-start; padding: 14px 16px; text-align: right; }
 .h26-dark .ph:not(.has-image) .ph-name, .h26-dark .ph:not(.has-image) .ph-size, .h26-dark .ph:not(.has-image) .ph-meta { color: #d9c9cc; }
@@ -1496,7 +1509,7 @@ body { font-size: 14px; line-height: 1.6; }
 .tb-btn.icon-only { width: 32px; }
 .tb-btn, .logo-text, .page-type-chip { white-space: nowrap; flex-shrink: 0; }
 .tb-btn:disabled { background: var(--action-disabled-bg); color: var(--text-subtle); border-color: transparent; cursor: not-allowed; }
-#btn-guides.active { background: var(--action-secondary-bg-hover); border-color: var(--action-primary-bg); color: var(--text-brand); }
+#btn-guides.active, #btn-liveimg.active { background: var(--action-secondary-bg-hover); border-color: var(--action-primary-bg); color: var(--text-brand); }
 
 /* Segmented control (lang / theme / viewport / export format) */
 .lang-toggle, .theme-toggle, .vp-tabs, .format-tabs {
@@ -1598,6 +1611,50 @@ body { font-size: 14px; line-height: 1.6; }
 .mini-row[data-shape="bar-mid"] { background: #c7c7cd; }
 .mini-row[data-shape="bar-stats"] { background: repeating-linear-gradient(90deg, #c7c7cd 0 12px, transparent 12px 18px); }
 
+
+/* ---- Preview mode (?preview=1) ---- */
+html.preview-mode, html.preview-mode body { height: auto; overflow: auto; background: #e0e0e4; }
+html.preview-mode body > *:not(#preview-root):not(script) { display: none !important; }
+.pv-bar { white-space: nowrap; position: sticky; top: 0; z-index: 100; height: 44px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: #101016; color: #fafafb; font-family: var(--font-cms); font-size: 14px; }
+.pv-title { font-weight: 600; }
+.pv-meta { font-size: 12px; color: #a3a3ab; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+@media (max-width: 720px) { .pv-meta { display: none; } }
+.pv-flash { color: #38c872; }
+.pv-devs { display: flex; gap: 4px; padding: 3px; background: #26262d; border-radius: var(--radius-md); }
+.pv-devs button, .pv-back { height: 28px; padding: 0 10px; border-radius: var(--radius-sm); font-size: 12px; color: #c7c7cd; }
+.pv-devs button:hover, .pv-back:hover { background: #414149; color: #fff; }
+.pv-devs button.active { background: var(--action-primary-bg); color: #fff; }
+.pv-back { border: 1px solid #414149; border-radius: var(--radius-md); height: 32px; }
+.pv-stage { overflow-x: auto; }
+.pv-frame { margin: 0 auto; background: #fff; box-shadow: 0 0 0 1px #c7c7cd; }
+.pv-empty { padding: 120px 24px; text-align: center; color: #7c7c85; font-family: var(--font-cms); }
+html.preview-mode :is(.b-chrome, .g-safe, .g-nav, .g-shot, .ph-hint, .ph-img-tools, .ph-fallback, .ph-warn) { display: none !important; }
+html.preview-mode .ph { cursor: default; }
+
+/* ===== Upload: which screens? ===== */
+.imgdev-backdrop { z-index: 200; }
+.modal.imgdev { width: min(860px, 94vw); max-height: 90vh; }
+.imgdev-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.imgdev-quick { display: flex; gap: 8px; margin-bottom: 14px; }
+.imgdev-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.imgdev-card { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; background: var(--panel); transition: border-color .15s, box-shadow .15s; }
+.imgdev-card:hover { border-color: var(--text-muted); }
+.imgdev-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.imgdev-top { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.imgdev-top span { margin-left: auto; font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+.imgdev-top input { accent-color: var(--accent); width: 16px; height: 16px; }
+.imgdev-frame { height: 180px; display: flex; align-items: center; justify-content: center; background: var(--panel-2); border-radius: 4px; padding: 8px; }
+.imgdev-box { max-width: 100%; max-height: 100%; height: 100%; overflow: hidden; outline: 1px dashed var(--text-muted); }
+.imgdev-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.imgdev-spec { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+.imgdev-fit { font-size: 12px; font-weight: 600; }
+.imgdev-fit.ok { color: #1a7f37; }
+.imgdev-fit.mid { color: #9a6700; }
+.imgdev-fit.bad { color: var(--accent); }
+.imgdev-has { font-size: 11px; color: var(--text-muted); }
+.imgdev-note { margin-top: 12px; font-size: 12px; line-height: 1.5; color: #9a6700; }
+.imgdev-note:empty { display: none; }
+.modal-foot .tb-btn.primary:disabled { opacity: .5; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -1625,8 +1682,10 @@ body { font-size: 14px; line-height: 1.6; }
   <button class="tb-btn" id="btn-new" title="New project / pick template">＋ <span data-i18n="new">New</span></button>
   <button class="tb-btn danger" id="btn-reset" data-i18n="reset">Reset</button>
   <button class="tb-btn" id="btn-import" data-i18n="import">Import</button>
+  <button class="tb-btn" id="btn-liveimg" title="Fill empty image slots with the photos on the current site"><span data-i18n="live_photos">Site photos</span></button>
   <button class="tb-btn" id="btn-guides" title="Copy-safe zones & nav overlay"><span data-i18n="guides">Guides</span></button>
   <button class="tb-btn" id="btn-shotlist" title="Download shot list (CSV)">⬇ <span data-i18n="shot_list">Shot list</span></button>
+  <button class="tb-btn" id="btn-preview" title="Preview in a new tab"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="preview">Preview</span></button>
   <button class="tb-btn primary" id="btn-export" data-i18n="export">Export</button>
 
   <div class="theme-toggle">
@@ -1799,6 +1858,10 @@ const I18N = {
     reset: 'Reset', import: 'Import', export: 'Export',
     library: 'Library', inspector: 'Inspector', layout: 'Layout',
     cat_all: 'All', cat_ngg: 'NGG', cat_generic: 'Generic', cat_ngg26: 'NGG 2026',
+    preview: 'Preview', preview_auto: 'Fit window', preview_back: 'Back to builder', preview_sections: 'sections',
+    preview_updated: 'Updated', preview_empty: 'Nothing to preview yet — add sections in the builder.',
+    toast_preview_stale: 'Storage is full — preview may not show the latest changes',
+    live_photos: 'Site photos',
     guides: 'Guides', shot_list: 'Shot list', shoot_brief: 'Shoot brief', shot_type: 'Shot type', talent: 'Talent',
     safe_d: 'Copy zone · desktop', safe_m: 'Copy zone · mobile', brief: 'Brief (mood, styling, props, light)', status: 'Status',
     status_mood: 'Mood ref', status_final: 'Final selected',
@@ -1876,6 +1939,10 @@ const I18N = {
     reset: 'รีเซ็ต', import: 'นำเข้า', export: 'ส่งออก',
     library: 'คลัง', inspector: 'รายละเอียด', layout: 'เลย์เอาต์',
     cat_all: 'ทั้งหมด', cat_ngg: 'NGG', cat_generic: 'ทั่วไป', cat_ngg26: 'NGG 2026',
+    preview: 'ดูตัวอย่าง', preview_auto: 'ตามหน้าต่าง', preview_back: 'กลับไปแก้ไข', preview_sections: 'sections',
+    preview_updated: 'อัปเดต', preview_empty: 'ยังไม่มีอะไรให้ดู — เพิ่ม section ใน builder ก่อน',
+    toast_preview_stale: 'พื้นที่เก็บข้อมูลเต็ม — ตัวอย่างอาจไม่ใช่เวอร์ชันล่าสุด',
+    live_photos: 'รูปเว็บจริง',
     guides: 'ไกด์', shot_list: 'Shot list', shoot_brief: 'Brief การถ่าย', shot_type: 'ประเภทภาพ', talent: 'นายแบบ/นางแบบ',
     safe_d: 'พื้นที่ข้อความ · desktop', safe_m: 'พื้นที่ข้อความ · มือถือ', brief: 'Brief (mood, สไตลิ่ง, พร็อพ, แสง)', status: 'สถานะ',
     status_mood: 'รูป mood อ้างอิง', status_final: 'รูปจริงที่เลือกแล้ว',
@@ -3322,6 +3389,170 @@ const LIB_THUMB = {
   gallery_grid: 'grid-6',
 };
 
+
+/* ============================================================
+   NGG 2026 — RENDER FROM PROTOTYPE MARKUP
+   n26/home.js (window.N26) holds the prototype homepage HTML captured from
+   ~/NGG 2026/ngg-web-prototype/out; n26/n26.css is the prototype CSS scoped to
+   .n26site with @media → @container n26, so each viewport frame lays out like
+   a real window of that width. Image slots become <img data-slot>; texts @@T:key@@.
+   ============================================================ */
+const N26_READY = typeof window.N26 === 'object' && window.N26;
+const N26_DARK = { h26_hero: [0], h26_intro: [0] };   // placeholders under white copy
+
+/* Hero is a single NGG campaign image (no carousel). Saved layouts from the
+   4-slide version keep their slide-4 photos: see n26HeroSlots(). */
+Object.assign(SECTIONS.h26_hero, {
+  name: { en: 'Hero (2026)', th: 'Hero (2026)' },
+  desc: { en: 'Single full-bleed NGG campaign hero. The 2026 nav sits transparent on top.', th: 'Hero ภาพเดียวเต็มจอ แคมเปญ NGG เมนู 2026 โปร่งใสวางทับด้านบน' },
+  images: [Object.assign({}, SECTIONS.h26_hero.images[3], { name: 'Hero · NGG campaign' })],
+});
+if (N26_READY && N26.refs.h26_hero) N26.refs.h26_hero = { 0: N26.refs.h26_hero[3] };
+function n26HeroSlots(sectionId, images) {
+  return sectionId === 'h26_hero' && Array.isArray(images) && images.length === 4 ? [images[3]] : images;
+}
+
+/* 8 featured cards on the live page */
+SECTIONS.h26_featured.images = Array.from({ length: 8 }, (_, k) => img26(`Featured ${k + 1}`, 604, 604, 494, 494, { shot: 'packshot', en: 'Catalogue packshot on #F9F9F9', th: 'แพ็กช็อตจากแคตตาล็อก พื้น #F9F9F9' }));
+SECTIONS.h26_featured.notes = { en: 'Catalogue packshots from the product team — shown from the live site by default.', th: 'แพ็กช็อตจากทีมสินค้า — แสดงรูปจากเว็บจริงเป็นค่าเริ่มต้น' };
+SECTIONS.h26_footer = {
+  cat: 'ngg26',
+  name: { en: 'Footer (2026)', th: 'Footer (2026)' },
+  desc: { en: 'Site footer from the 2026 prototype', th: 'Footer ของเว็บจาก prototype 2026' },
+  images: [], texts: {},
+  notes: { en: 'No images.', th: 'ไม่มีรูป' },
+  render: () => n26Wrap(N26_READY ? N26.footer : '', ''),
+};
+NGG_2026_HOME.splice(NGG_2026_HOME.indexOf('footer'), 1, 'h26_footer');
+MINI_SHAPE.h26_footer = 'bar-tall'; LIB_THUMB.h26_footer = 'footer';
+PAGE_TYPE_SECTIONS.homepage.push('h26_footer');
+
+/* The 2026 hero carries the 2026 site header, so a classic header/nav bar in the
+   same layout shows two headers stacked. Drop them and use the 2026 footer. */
+const N26_REPLACED = ['header', 'nav_bar'];
+function n26Tidy(layout) {
+  if (!layout.some(x => x.sectionId === 'h26_hero')) return layout;
+  layout.forEach(x => { if (x.sectionId === 'footer') x.sectionId = 'h26_footer'; });
+  return layout.filter(x => !N26_REPLACED.includes(x.sectionId));
+}
+
+function n26Esc(s) { return String(s).replace(/[&<>']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;' }[c])); }
+function n26Placeholder(spec, dark) {
+  const w = spec.w, h = spec.h, m = Math.min(w, h), cell = Math.max(8, Math.round(m / 24));
+  const fs = Math.max(10, Math.round(m / 16)), fs2 = Math.round(fs * 0.8);
+  const [bg, sq, ink] = dark ? ['#3b2a2d', '#45323a', '#d9c9cc'] : ['#efefef', '#e4e4e4', '#666666'];
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}' preserveAspectRatio='xMidYMid slice'>` +
+    `<defs><pattern id='p' width='${cell * 2}' height='${cell * 2}' patternUnits='userSpaceOnUse'><rect width='${cell * 2}' height='${cell * 2}' fill='${bg}'/><rect width='${cell}' height='${cell}' fill='${sq}'/><rect x='${cell}' y='${cell}' width='${cell}' height='${cell}' fill='${sq}'/></pattern></defs>` +
+    `<rect width='100%' height='100%' fill='url(#p)'/>` +
+    /* label: centred, or bottom-right on dark slots so it stays clear of the copy */
+    (dark
+      ? `<text x='${w - fs}' y='${h - fs * 2.6}' text-anchor='end' font-family='JetBrains Mono, monospace' font-size='${fs2}' font-weight='600' fill='${ink}' letter-spacing='1'>${n26Esc(spec.name.toUpperCase())}</text>` +
+        `<text x='${w - fs}' y='${h - fs * 1.2}' text-anchor='end' font-family='JetBrains Mono, monospace' font-size='${fs}' font-weight='700' fill='${ink}'>${w} × ${h}</text>`
+      : `<text x='50%' y='50%' text-anchor='middle' font-family='JetBrains Mono, monospace' font-size='${fs2}' font-weight='600' fill='${ink}' letter-spacing='1'>${n26Esc(spec.name.toUpperCase())}</text>` +
+        `<text x='50%' y='50%' dy='${Math.round(fs * 1.4)}' text-anchor='middle' font-family='JetBrains Mono, monospace' font-size='${fs}' font-weight='700' fill='${ink}'>${w} × ${h}</text>`) + `</svg>`;
+  return 'data:image/svg+xml,' + encodeURIComponent(svg).replace(/'/g, '%27');
+}
+/* uploaded image (per device, tablet ↔ mobile share the <1024 crop) → live-site photo → placeholder */
+function n26Src(sec, i, vp) {
+  const slot = sec.images[i] || {};
+  const pick = vp === 'desktop' ? [slot.desktop] : vp === 'tablet' ? [slot.tablet, slot.mobile, slot.desktop] : [slot.mobile, slot.tablet, slot.desktop];
+  const data = pick.find(x => x && x.dataUrl);
+  if (data) return data.dataUrl;
+  const sh = getShoot(sec, i);
+  const ref = N26_READY && N26.refs[sec.sectionId] && N26.refs[sec.sectionId][i];
+  if (ref && (state.showRef || sh.shot === 'supplied' || sh.shot === 'packshot')) return vp === 'desktop' ? ref.d : ref.m;
+  const spec = getImageSpec(sec, i, vp);
+  return n26Placeholder(spec, (N26_DARK[sec.sectionId] || []).includes(i));
+}
+function n26Fill(html, sec, vp) {
+  return html
+    .replace(/<img data-slot="(\d+)" class="([^"]*)"/g, (m, k, c) =>
+      `<img data-slot="${k}" data-inst="${sec.id}" data-imgidx="${k}" src="${n26Src(sec, +k, vp)}" class="${c} n26-slot"`)
+    .replace(/@@BG:(\d+)@@/g, (m, k) => `'${n26Src(sec, +k, vp)}'`)
+    .replace(/@@TB:(\w+)@@/g, (m, k) => escapeHtml(txt(sec, k)).replace(/\n/g, '<br>'))
+    .replace(/@@T:(\w+)@@/g, (m, k) => escapeHtml(txt(sec, k)));
+}
+function n26Wrap(inner, cls) { return `<div class="n26site ${cls || ''}" lang="th">${inner}</div>`; }
+function n26Missing() { return `<div style="padding:40px;text-align:center;color:#b11414;font:13px sans-serif;">n26/home.js not loaded</div>`; }
+
+const N26_RENDER = {
+  h26_hero: (vp, sec) => {
+    const html = N26.sections.h26_hero[3].html
+      .replace(/<img data-slot="[012]"[^>]*>/g, '')            // other slides' images
+      .replace('data-slot="3"', 'data-slot="0"')
+      .replace(/<div class="home_heroCtrl__[^"]*">[\s\S]*?<\/button><\/div><\/section>/, '</section>')  // arrows + dots
+      .replace('aria-roledescription="carousel" ', '');
+    return n26Wrap(N26.header + '<main>' + n26Fill(html, sec, vp) + '</main>', '');
+  },
+  h26_intro: (vp, sec) => n26Wrap(n26Fill(N26.sections.h26_intro, sec, vp)
+    .replace('<section class="home_intro', `<section data-inst="${sec.id}" data-imgidx="0" class="n26-slot n26-bg home_intro`)),
+  h26_brands: (vp, sec) => {
+    const n = (sec.ui && sec.ui.slide != null) ? sec.ui.slide : 0;
+    return n26Wrap(n26Fill(N26.sections.h26_brands[n], sec, vp)) + h26SlideTabs(sec, ['Zoullink', "D'shine", 'Gemalyn'], n);
+  },
+};
+['h26_hero', 'h26_intro', 'h26_perfect', 'h26_trio', 'h26_rolex_wom', 'h26_featured', 'h26_seasonal', 'h26_brands', 'h26_rolex_oyster', 'h26_articles', 'h26_discover', 'h26_member', 'h26_heritage'].forEach(key => {
+  SECTIONS[key].render = (vp, sec) => {
+    if (!N26_READY) return n26Missing();
+    return N26_RENDER[key] ? N26_RENDER[key](vp, sec) : n26Wrap(n26Fill(N26.sections[key], sec, vp));
+  };
+});
+
+/* Prototype carousel controls switch the builder slide (hero dots/arrows, brand arrows) */
+function n26Interact(root, onSlide) {
+  root.querySelectorAll('.section[data-inst], .pv-sec[data-inst]').forEach(wrap => {
+    const inst = state.layout.find(x => x.id === wrap.dataset.inst);
+    if (!inst || inst.sectionId !== 'h26_brands') return;
+    const max = inst.sectionId === 'h26_hero' ? 3 : 2;
+    const cur = () => (inst.ui && inst.ui.slide != null) ? inst.ui.slide : (inst.sectionId === 'h26_hero' ? 3 : 0);
+    const go = (n, e) => { e.stopPropagation(); e.preventDefault(); onSlide(inst, Math.max(0, Math.min(max, n))); };
+    wrap.querySelectorAll('.n26site [class*="heroDot__"]').forEach((b, k) => b.addEventListener('click', e => go(k, e)));
+    wrap.querySelectorAll('.n26site [class*="heroArrow__"]').forEach((b, k) => b.addEventListener('click', e => go(cur() + (k ? 1 : -1), e)));
+    wrap.querySelectorAll('.n26site [class*="brandPrev__"]').forEach(b => b.addEventListener('click', e => go(cur() - 1, e)));
+    wrap.querySelectorAll('.n26site [class*="brandNext__"]').forEach(b => b.addEventListener('click', e => go(cur() + 1, e)));
+  });
+}
+
+/* Guides sit in a layer over each slot image (positions measured after layout) */
+function n26PlaceGuides(frame, vp) {
+  frame.querySelectorAll('.g-layer').forEach(x => x.remove());
+  frame.querySelectorAll('.section[data-inst]').forEach(wrap => {
+    const inst = state.layout.find(x => x.id === wrap.dataset.inst);
+    if (!inst || SECTIONS[inst.sectionId].cat !== 'ngg26') return;
+    const wr = wrap.getBoundingClientRect();
+    const scale = wrap.offsetWidth ? wr.width / wrap.offsetWidth : 1;
+    wrap.querySelectorAll('.n26-slot').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const vis = el.tagName !== 'IMG' || getComputedStyle(el).opacity !== '0';
+      if (!vis) return;
+      const i = +el.dataset.imgidx;
+      const spec = getImageSpec(inst, i, vp);
+      /* same checks the classic placeholders show: borrowed from another device, wrong ratio */
+      const slot = inst.images[i] || {};
+      const own = slot[vp] && slot[vp].dataUrl ? slot[vp] : null;
+      const used = own || (vp === 'tablet' && slot.mobile) || (vp === 'mobile' && slot.tablet) || slot.desktop || null;
+      let badges = '';
+      if (used && used.dataUrl) {
+        if (!own) badges += `<div class="ph-fallback">↳ ${used === slot.desktop ? 'desktop' : (used === slot.mobile ? 'mobile' : 'tablet')}</div>`;
+        if (used.w && used.h && Math.abs(used.w / used.h - spec.w / spec.h) > 0.05) badges += `<div class="ph-warn">⚠ ${(used.w / used.h).toFixed(2)}:1 ≠ ${(spec.w / spec.h).toFixed(2)}:1</div>`;
+      }
+      const content = (state.guides ? guidesHtml(inst, i, vp, spec) : '') + badges;
+      if (!content) return;
+      const layer = document.createElement('div');
+      layer.className = 'g-layer';
+      layer.style.cssText = `left:${(r.left - wr.left) / scale}px;top:${(r.top - wr.top) / scale}px;width:${r.width / scale}px;height:${r.height / scale}px;`;
+      layer.innerHTML = content;
+      wrap.appendChild(layer);
+    });
+  });
+}
+let _guideTimers = {};
+function n26ScheduleGuides(frame, vp) {
+  clearTimeout(_guideTimers[vp]);
+  _guideTimers[vp] = setTimeout(() => requestAnimationFrame(() => n26PlaceGuides(frame, vp)), 30);
+}
+
 function libThumb(id) {
   const a = LIB_THUMB[id] || 'box';
   const box = (extra='') => `<div class="t-box ${extra}"></div>`;
@@ -3396,6 +3627,7 @@ const state = {
   inspectorDevice: 'desktop',
   zoom: 1,
   guides: true,           // copy-safe / nav overlays on 2026 placeholders
+  showRef: false,         // fill empty 2026 slots with the live-site photo instead of a placeholder
   pageType: null,         // 'homepage' | 'landing' | 'custom' | null
   ptFilter: true,         // dim sections that don't match pageType
   welcomePT: 'homepage',  // active tab in welcome modal
@@ -3544,6 +3776,7 @@ function persist() {
       theme: state.theme,
       pageType: state.pageType,
       guides: state.guides,
+      showRef: state.showRef,
     }));
     _quotaWarned = false;
   } catch (e) {
@@ -3560,15 +3793,18 @@ function loadPersisted() {
     if (data.theme) state.theme = data.theme;
     if (data.pageType) state.pageType = data.pageType;
     if (typeof data.guides === 'boolean') state.guides = data.guides;
+    if (typeof data.showRef === 'boolean') state.showRef = data.showRef;
     if (Array.isArray(data.layout) && data.layout.length > 0) {
       state.layout = data.layout.filter(x => SECTIONS[x.sectionId]);
+      // NGG 2026 layouts saved before h26_footer existed → swap the generic footer for the 2026 one
+      state.layout = n26Tidy(state.layout);
       state.layout.forEach(inst => {
         if (!inst.id) inst.id = nextId();
         if (!inst.texts || typeof inst.texts !== 'object') inst.texts = {};
         if (!inst.colors || typeof inst.colors !== 'object') inst.colors = {};
         const def = SECTIONS[inst.sectionId];
         const expected = (def.images || []).length;
-        const cur = Array.isArray(inst.images) ? inst.images : [];
+        const cur = n26HeroSlots(inst.sectionId, Array.isArray(inst.images) ? inst.images : []);
         const out = [];
         for (let i = 0; i < expected; i++) out.push(normalizeImageSlot(cur[i]));
         inst.images = out;
@@ -3691,7 +3927,7 @@ function renderViewport(vpName) {
   frame.innerHTML = html;
 
   // attach section click & control handlers
-  frame.querySelectorAll('.section').forEach(el => {
+  frame.querySelectorAll('.section[data-inst]').forEach(el => {
     const instId = el.dataset.inst;
     el.addEventListener('click', e => {
       // ignore if clicked on a control button
@@ -3747,7 +3983,7 @@ function renderViewport(vpName) {
   });
 
   // attach placeholder upload handlers
-  frame.querySelectorAll('.ph').forEach(ph => {
+  frame.querySelectorAll('.ph, .n26-slot').forEach(ph => {
     const instId = ph.dataset.inst;
     const imgIdx = parseInt(ph.dataset.imgidx, 10);
     if (isNaN(imgIdx)) return;
@@ -3762,7 +3998,7 @@ function renderViewport(vpName) {
       if (e.target.closest('.ph-img-btn')) return;
       e.stopPropagation();
       e.preventDefault();
-      pickImageFor(instId, imgIdx, state.inspectorDevice);
+      pickImageFor(instId, imgIdx, vpName);
     });
     // file drag-drop
     ph.addEventListener('dragover', e => {
@@ -3776,18 +4012,24 @@ function renderViewport(vpName) {
       if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
         e.preventDefault(); e.stopPropagation();
         ph.classList.remove('dragover');
-        readImageFile(e.dataTransfer.files[0], instId, imgIdx);
+        readImageFile(e.dataTransfer.files[0], instId, imgIdx, vpName);
       }
     });
     ph.querySelectorAll('.ph-img-btn').forEach(btn => {
       btn.addEventListener('click', e => {
         e.stopPropagation();
         const a = btn.dataset.action;
-        if (a === 'replace') pickImageFor(instId, imgIdx);
+        if (a === 'replace') pickImageFor(instId, imgIdx, vpName);
         else if (a === 'remove') removeImageFor(instId, imgIdx);
       });
     });
   });
+
+  // NGG 2026: prototype carousel controls + guides layer
+  n26Interact(frame, (inst, n) => { inst.ui = Object.assign({}, inst.ui, { slide: n }); state.selectedId = inst.id; render(); });
+  n26ScheduleGuides(frame, vpName);
+  frame.querySelectorAll('img.n26-slot').forEach(im => { if (!im.complete) im.addEventListener('load', () => n26ScheduleGuides(frame, vpName), { once: true }); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => n26ScheduleGuides(frame, vpName));
 }
 
 function clearDropIndicators() {
@@ -4149,6 +4391,7 @@ function renderTopbar() {
   document.querySelectorAll('.theme-toggle button').forEach(b => b.classList.toggle('active', b.dataset.themeSet === state.theme));
   document.querySelectorAll('.lib-tab').forEach(b => b.classList.toggle('active', b.dataset.cat === state.cat));
   document.getElementById('btn-guides').classList.toggle('active', !!state.guides);
+  document.getElementById('btn-liveimg').classList.toggle('active', !!state.showRef);
   document.querySelectorAll('.vp-tab').forEach(b => b.classList.toggle('active', b.dataset.vp === state.vp));
 
   // viewport visibility
@@ -4262,12 +4505,12 @@ document.getElementById('img-input').addEventListener('change', e => {
 });
 
 function readImageFile(file, instId, imgIdx, device) {
-  device = device || 'desktop';
+  device = device || state.inspectorDevice || 'desktop';
   const reader = new FileReader();
   reader.onload = () => {
     const dataUrl = reader.result;
     const img = new Image();
-    img.onload = () => {
+    img.onload = async () => {
       const inst = state.layout.find(x => x.id === instId);
       if (!inst) return;
       /* Mood boards hold many photos and everything lives in localStorage (~5 MB),
@@ -4280,15 +4523,122 @@ function readImageFile(file, instId, imgIdx, device) {
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         stored = c.toDataURL('image/jpeg', 0.82);
       }
+      const pic = { dataUrl: stored, w: img.naturalWidth, h: img.naturalHeight };
+      const targets = await askImageTargets(inst, imgIdx, pic, device);
+      if (!targets || !targets.length) return;
       pushHistory();
       inst.images[imgIdx] = normalizeImageSlot(inst.images[imgIdx]);
-      inst.images[imgIdx][device] = { dataUrl: stored, w: img.naturalWidth, h: img.naturalHeight };
+      const slot = inst.images[imgIdx];
+      const all = ['desktop', 'tablet', 'mobile'].every(d => targets.includes(d));
+      if (all) {
+        /* one copy: tablet + mobile fall back to desktop (keeps localStorage small) */
+        slot.desktop = pic; slot.tablet = null; slot.mobile = null;
+      } else if (!targets.includes('desktop') && targets.includes('tablet') && targets.includes('mobile')) {
+        slot.mobile = pic; slot.tablet = null;          // tablet falls back to mobile
+      } else {
+        targets.forEach(d => { slot[d] = pic; });
+      }
       render();
-      toast(t('toast_image_uploaded'), 'success');
+      toast(t('toast_image_uploaded') + ' · ' + (all ? (state.lang === 'th' ? 'ทุกหน้าจอ' : 'all devices') : targets.map(d => IMG_DEV[d].short).join(' + ')), 'success');
     };
     img.src = dataUrl;
   };
   reader.readAsDataURL(file);
+}
+
+/* ---- Ask which devices get the photo, showing the crop each slot will make ---- */
+const IMG_DEV = {
+  desktop: { short: 'Desktop', px: 1440 },
+  tablet: { short: 'Tablet', px: 768 },
+  mobile: { short: 'Mobile', px: 375 },
+};
+function askImageTargets(inst, imgIdx, pic, preferred) {
+  const th = state.lang === 'th';
+  const def = SECTIONS[inst.sectionId] || {};
+  const base = (def.images || [])[imgIdx] || {};
+  const slot = inst.images[imgIdx] || {};
+  const r = pic.w / pic.h;
+  const fmt = x => x >= 1 ? `${x.toFixed(2)}:1` : `1:${(1 / x).toFixed(2)}`;
+  const devs = ['desktop', 'tablet', 'mobile'].map(d => {
+    const spec = getImageSpec(inst, imgIdx, d) || { w: pic.w, h: pic.h };
+    const s = spec.w / spec.h;
+    const crop = Math.round((1 - Math.min(r, s) / Math.max(r, s)) * 100);
+    const side = r > s ? (th ? 'ซ้าย-ขวา' : 'left/right') : (th ? 'บน-ล่าง' : 'top/bottom');
+    return { d, spec, s, crop, side, has: !!(slot[d] && slot[d].dataUrl) };
+  });
+  const prefS = devs.find(x => x.d === preferred).s;
+  /* pre-tick the device you dropped on + any device whose slot has the same ratio */
+  const picked = new Set(devs.filter(x => x.d === preferred || Math.abs(x.s - prefS) < 0.01).map(x => x.d));
+
+  return new Promise(resolve => {
+    const bd = document.createElement('div');
+    bd.className = 'modal-backdrop active imgdev-backdrop';
+    bd.innerHTML = `
+      <div class="modal imgdev" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title">${th ? 'ใส่รูปนี้ที่หน้าจอไหน?' : 'Which screens get this photo?'}</div>
+            <div class="imgdev-sub">${escapeHtml((def.name && (def.name[state.lang] || def.name.en)) || '')} · ${escapeHtml(base.name || ('#' + (imgIdx + 1)))} · ${th ? 'รูป' : 'photo'} ${pic.w}×${pic.h} (${fmt(r)})</div>
+          </div>
+          <button class="tb-btn icon-only" data-x="cancel">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="imgdev-quick">
+            <button class="tb-btn" data-x="all">${th ? 'ใช้รูปเดียวทุกหน้าจอ' : 'Same photo on all screens'}</button>
+            <button class="tb-btn" data-x="only">${th ? 'เฉพาะ' : 'Only'} ${IMG_DEV[preferred].short}</button>
+          </div>
+          <div class="imgdev-grid">
+            ${devs.map(x => `
+              <label class="imgdev-card" data-d="${x.d}">
+                <div class="imgdev-top"><input type="checkbox" data-d="${x.d}"> <b>${IMG_DEV[x.d].short}</b> <span>${IMG_DEV[x.d].px}</span></div>
+                <div class="imgdev-frame"><div class="imgdev-box" style="aspect-ratio:${x.spec.w}/${x.spec.h}"><img src="${pic.dataUrl}" alt=""></div></div>
+                <div class="imgdev-spec">${th ? 'ช่องรูป' : 'Slot'} ${x.spec.w}×${x.spec.h} · ${fmt(x.s)}</div>
+                <div class="imgdev-fit ${x.crop <= 3 ? 'ok' : x.crop <= 15 ? 'mid' : 'bad'}">${x.crop <= 3 ? (th ? '✓ พอดี ไม่โดน crop' : '✓ Fits, no crop') : `✂ ${th ? 'โดน crop' : 'crops'} ${x.crop}% ${x.side}`}</div>
+                ${x.has ? `<div class="imgdev-has">${th ? 'แทนรูปเดิมของหน้าจอนี้' : 'Replaces this screen’s photo'}</div>` : ''}
+              </label>`).join('')}
+          </div>
+          <div class="imgdev-note"></div>
+        </div>
+        <div class="modal-foot">
+          <button class="tb-btn" data-x="cancel">${th ? 'ยกเลิก' : 'Cancel'}</button>
+          <button class="tb-btn primary" data-x="ok"></button>
+        </div>
+      </div>`;
+    document.body.appendChild(bd);
+    const boxes = [...bd.querySelectorAll('input[data-d]')];
+    const sync = () => {
+      boxes.forEach(b => { b.checked = picked.has(b.dataset.d); b.closest('.imgdev-card').classList.toggle('on', b.checked); });
+      const ok = bd.querySelector('[data-x="ok"]');
+      ok.disabled = !picked.size;
+      ok.textContent = picked.size === 3 ? (th ? 'ใส่ทุกหน้าจอ' : 'Use on all screens')
+        : picked.size ? `${th ? 'ใส่ที่' : 'Use on'} ${devs.filter(x => picked.has(x.d)).map(x => IMG_DEV[x.d].short).join(' + ')}`
+        : (th ? 'เลือกอย่างน้อย 1 หน้าจอ' : 'Pick at least one screen');
+      const bad = devs.filter(x => picked.has(x.d) && x.crop > 15);
+      const ratios = new Set(devs.filter(x => picked.has(x.d)).map(x => x.s.toFixed(2)));
+      bd.querySelector('.imgdev-note').innerHTML = bad.length
+        ? `⚠ ${bad.map(x => IMG_DEV[x.d].short).join(', ')} ${th ? 'จะโดน crop มาก' : 'will crop heavily'}${ratios.size > 1 ? (th ? ' เพราะช่องรูปแต่ละหน้าจอมีอัตราส่วนต่างกัน แนะนำให้ใส่รูปแยกที่ครอปมาสำหรับหน้าจอนั้น' : ' — the slots have different ratios; use a separate crop per screen') : (th ? ' แนะนำให้ใช้รูปที่ครอปตามอัตราส่วนช่อง' : ' — use a photo cropped to the slot ratio')}`
+        : '';
+    };
+    const done = v => { document.removeEventListener('keydown', onKey, true); bd.remove(); resolve(v); };
+    const onKey = e => {
+      if (e.key === 'Escape') { e.stopPropagation(); done(null); }
+      else if (e.key === 'Enter' && picked.size) { e.stopPropagation(); e.preventDefault(); done([...picked]); }
+    };
+    document.addEventListener('keydown', onKey, true);
+    boxes.forEach(b => b.addEventListener('change', () => { b.checked ? picked.add(b.dataset.d) : picked.delete(b.dataset.d); sync(); }));
+    bd.addEventListener('click', e => {
+      const x = e.target.closest('[data-x]');
+      if (e.target === bd) return done(null);
+      if (!x) return;
+      const a = x.dataset.x;
+      if (a === 'cancel') done(null);
+      else if (a === 'ok') done([...picked]);
+      else if (a === 'all') { ['desktop', 'tablet', 'mobile'].forEach(d => picked.add(d)); sync(); }
+      else if (a === 'only') { picked.clear(); picked.add(preferred); sync(); }
+    });
+    sync();
+    bd.querySelector('[data-x="ok"]').focus();
+  });
 }
 
 function removeImageFor(instId, imgIdx, device) {
@@ -4357,7 +4707,10 @@ function setupDropZones() {
       clearDropIndicators();
       if (state.draggingFromLib) {
         const inst = makeInstance(state.draggingFromLib);
-        if (inst) {
+        if (inst && N26_REPLACED.includes(inst.sectionId) && state.layout.some(x => x.sectionId === 'h26_hero')) {
+          state.draggingFromLib = null;
+          toast(state.lang === 'th' ? 'หน้านี้ใช้ header ของ 2026 ที่อยู่ใน Hero แล้ว' : 'This page already has the 2026 header (inside the Hero)');
+        } else if (inst) {
           pushHistory();
           state.layout.splice(insertIdx, 0, inst);
           state.selectedId = inst.id;
@@ -4628,7 +4981,7 @@ function applyImport() {
       if (item.texts && typeof item.texts === 'object') inst.texts = Object.assign({}, item.texts);
       if (item.colors && typeof item.colors === 'object') inst.colors = Object.assign({}, item.colors);
       if (Array.isArray(item.images)) {
-        item.images.forEach((im, k) => {
+        n26HeroSlots(item.sectionId, item.images).forEach((im, k) => {
           if (k >= inst.images.length) return;
           const slot = makeImageSlot();
           if (im && im.uploads) {
@@ -4654,7 +5007,7 @@ function applyImport() {
     });
     if (newLayout.length === 0) throw new Error('empty');
     pushHistory();
-    state.layout = newLayout;
+    state.layout = n26Tidy(newLayout);
     state.selectedId = null;
     render();
     closeModal();
@@ -4836,7 +5189,9 @@ function bindEvents() {
   });
   document.getElementById('btn-export').addEventListener('click', () => openModal('export'));
   document.getElementById('btn-shotlist').addEventListener('click', downloadShotList);
+  document.getElementById('btn-preview').addEventListener('click', openPreview);
   document.getElementById('btn-guides').addEventListener('click', () => { state.guides = !state.guides; render(); });
+  document.getElementById('btn-liveimg').addEventListener('click', () => { state.showRef = !state.showRef; render(); });
   document.getElementById('btn-import').addEventListener('click', () => openModal('import'));
   document.getElementById('btn-undo').addEventListener('click', undo);
   document.getElementById('btn-redo').addEventListener('click', redo);
@@ -4973,7 +5328,94 @@ function init() {
   }
 }
 
-init();
+/* ============================================================
+   PREVIEW MODE (?preview=1) — WordPress-style page preview in its own tab.
+   Reads the layout the builder saved to localStorage and renders it without
+   builder chrome. Re-renders live when the builder tab saves (storage event).
+   ============================================================ */
+const IS_PREVIEW = new URLSearchParams(location.search).has('preview');
+const PREVIEW_TAB = 'ngg-builder-preview';
+let previewDevice = 'auto';
+const previewSlides = {};   // slide picks made inside the preview tab (not saved)
+
+function openPreview() {
+  persist();
+  if (_quotaWarned) toast(t('toast_preview_stale'), 'error');
+  const url = location.pathname + '?preview=1';
+  const w = window.open(url, PREVIEW_TAB);
+  if (w) w.focus();
+}
+
+function previewVp() {
+  if (previewDevice !== 'auto') return previewDevice;
+  const w = window.innerWidth;
+  return w >= 1024 ? 'desktop' : (w >= 640 ? 'tablet' : 'mobile');
+}
+
+function renderPreview(flash) {
+  state.layout = [];
+  loadPersisted();
+  state.guides = false;
+  state.selectedId = null;
+  document.documentElement.lang = state.lang;
+  document.title = t('preview') + ' — NGG Layout Builder';
+  const vp = previewVp();
+  /* Desktop sections are laid out for a 1440 canvas (like the builder viewport):
+     narrower windows get the 1440 frame scaled down to fit; wider ones stay fluid. */
+  const avail = document.documentElement.clientWidth;
+  let width, zoom = 1;
+  if (vp === 'desktop') {
+    if (previewDevice === 'auto' && avail >= 1440) width = '100%';
+    else { width = '1440px'; zoom = Math.min(1, avail / 1440); }
+  } else {
+    width = previewDevice === 'auto' ? '100%' : ({ tablet: '768px', mobile: '375px' })[vp];
+  }
+  const body = state.layout.length === 0
+    ? `<div class="pv-empty">${t('preview_empty')}</div>`
+    : state.layout.map(inst => {
+        const def = SECTIONS[inst.sectionId];
+        if (!def) return '';
+        const c = inst.colors || {};
+        const style = [
+          c.bg ? `background-color:${c.bg};` : '',
+          c.accent ? `--sec-accent:${c.accent};` : '',
+          c.text ? `--sec-text:${c.text}; color:${c.text};` : '',
+        ].join('');
+        if (previewSlides[inst.id] != null) inst.ui = Object.assign({}, inst.ui, { slide: previewSlides[inst.id] });
+        return `<div class="section pv-sec" data-inst="${inst.id}"${(c.bg || c.accent || c.text) ? ' data-colored="true"' : ''} style="${style}">${def.render(vp, inst, state.lang)}</div>`;
+      }).join('');
+  const devs = ['auto', 'desktop', 'tablet', 'mobile'].map(d =>
+    `<button data-pv="${d}" class="${d === previewDevice ? 'active' : ''}">${t(d === 'auto' ? 'preview_auto' : d)}</button>`).join('');
+  const time = new Date().toLocaleTimeString(state.lang === 'th' ? 'th-TH' : 'en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  document.getElementById('preview-root').innerHTML = `
+    <div class="pv-bar">
+      <span class="pv-title">${t('preview')}</span>
+      <span class="pv-meta">${vp} · ${state.layout.length} ${t('preview_sections')} · <span class="${flash ? 'pv-flash' : ''}">${t('preview_updated')} ${time}</span></span>
+      <span style="flex:1"></span>
+      <div class="pv-devs">${devs}</div>
+      <button class="pv-back" id="pv-back">← ${t('preview_back')}</button>
+    </div>
+    <div class="pv-stage"><div class="pv-frame vp-${vp}" style="width:${width};zoom:${zoom};">${body}</div></div>`;
+  document.querySelectorAll('[data-pv]').forEach(b => b.addEventListener('click', () => { previewDevice = b.dataset.pv; renderPreview(); }));
+  n26Interact(document.getElementById('preview-root'), (inst, n) => { previewSlides[inst.id] = n; renderPreview(); });
+  document.getElementById('pv-back').addEventListener('click', () => {
+    if (window.opener && !window.opener.closed) { window.opener.focus(); window.close(); }
+    else location.href = location.pathname;
+  });
+}
+
+function initPreview() {
+  document.documentElement.classList.add('preview-mode');
+  const root = document.createElement('div');
+  root.id = 'preview-root';
+  document.body.appendChild(root);
+  renderPreview();
+  let tmr;
+  window.addEventListener('resize', () => { if (previewDevice !== 'auto') return; clearTimeout(tmr); tmr = setTimeout(() => renderPreview(), 120); });
+  window.addEventListener('storage', e => { if (e.key === STORAGE_KEY) renderPreview(true); });
+}
+
+if (IS_PREVIEW) initPreview(); else init();
 </script>
 </body>
 </html>

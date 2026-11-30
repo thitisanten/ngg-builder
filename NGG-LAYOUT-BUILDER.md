@@ -66,11 +66,33 @@ https://ngg-builder-<hash>.vercel.app
 - รูปมี crop แยก 2 ชุด: **Desktop (≥1024)** และ **Mobile (<1024)** ซึ่งใช้ทั้ง viewport 768 และ 375 (breakpoint ของ prototype คือ 1024)
 - **Guides** (topbar): กรอบ COPY = พื้นที่ข้อความทับรูป, แถบ NAV OVERLAY = เมนูโปร่งใสที่วางทับ, ป้ายประเภทภาพมุมซ้ายล่าง
 - Inspector → **Shoot brief** ต่อรูป: ประเภทภาพ, นายแบบ/นางแบบ, พื้นที่ข้อความ (desktop/mobile), สถานะ (mood ref / final), brief
+- **ใส่รูป (ดับเบิลคลิก / ลากวาง / ปุ่ม Upload)** จะถามก่อนว่าใส่หน้าจอไหน: Desktop / Tablet / Mobile พร้อมพรีวิวว่าแต่ละช่องจะ crop กี่ % ติ๊กหน้าจอที่ลากวางไว้ให้ + หน้าจอที่ช่องอัตราส่วนเท่ากัน · ใส่ทุกหน้าจอ = เก็บรูปเดียว (tablet/mobile ใช้ของ desktop)
 - **⬇ Shot list**: ดาวน์โหลด CSV (เปิดใน Excel/Sheets ได้) 1 แถวต่อรูปต่อ device ระบุ ratio, ขนาดไฟล์ที่ต้องส่ง, brief
 - Hero / แบรนด์: ใช้ปุ่มสลับสไลด์ใต้ section (แถบนี้เป็น builder only ไม่ใช่ส่วนของดีไซน์)
 - ช่อง Rolex = "Supplied" ใช้ไฟล์จาก Rolex Brand Centre ไม่ต้องถ่าย
 - ฟอนต์ใน preview ตรงกับ prototype: หัวข้อ **NGG FONT** (TH) / **Moret** (EN) Light ตัวพิมพ์ใหญ่สีแดง, เนื้อหา **Anuphan** (TH) / **Nunito Sans** (EN) — ไฟล์ `fonts/*.woff2` ต้อง deploy ไปพร้อม `index.html`
 - รูปที่อัปโหลดถูกย่อเหลือ JPEG ด้านยาว 1600px เพื่อไม่ให้ localStorage (~5 MB) เต็ม ถ้าเต็มจะมี toast แจ้ง
+
+### 🧱 NGG 2026 sections = markup + CSS จริงจาก prototype
+- section NGG 2026 ทั้งหมด (รวม header 2 แถว + Rolex clock และ footer) render จาก HTML/CSS ของ `~/NGG 2026/ngg-web-prototype/out` ตรง ๆ จึงเหมือนเว็บจริง 1:1
+- `n26/n26.css` = CSS prototype ที่ scope ไว้ใต้ `.n26site` และแปลง `@media` → `@container n26` (viewport frame แต่ละอันเป็น container) และ `vw` → `cqw`
+- `n26/home.js` = markup หน้าแรก (hero 4 สไลด์ — builder ใช้แค่สไลด์ 4 แคมเปญ NGG เป็นภาพเดียว, แบรนด์ 3 สไลด์) โดยรูปที่เป็นช่อง slot เปลี่ยนเป็น `<img data-slot>` และข้อความที่แก้ได้เป็น `@@T:key@@`
+- `n26/img/` = รูปจากเว็บจริง (logo แบรนด์, ไอคอน, รูป Rolex, แพ็กช็อต)
+- ช่องรูปที่ยังว่าง: Rolex (supplied) กับแพ็กช็อตแสดงรูปเว็บจริง ส่วนช่องที่ต้องถ่ายแสดง placeholder · ปุ่ม **รูปเว็บจริง** ใน topbar = เติมรูปเว็บจริงทุกช่องที่ว่าง
+- จุดสไลด์ / ลูกศรของ hero และแบรนด์กดเปลี่ยนสไลด์ได้ทั้งใน builder และ preview
+
+**อัปเดตเมื่อ prototype เปลี่ยน** (สคริปต์อยู่ใน `n26/tools/`):
+1. `npm run export` ใน prototype แล้วเปิด `out/` (เช่น `python3 -m http.server 8080 --directory out`) ที่ `http://localhost:8080/index.html?home=1` กว้าง 1440
+2. `cd n26/tools && python3 recv.py .` แล้ววาง `capture.js` ใน console ของหน้า prototype → ได้ `dom.json`
+3. แก้ชื่อไฟล์ CSS ใน `css.cjs` ให้ตรงกับ `<link>` ใน `out/index.html` แล้ว `node css.cjs n26.css`
+4. `python3 build.py` → เขียน `n26/home.js`, `n26/n26.css`, คัดลอกรูป (ถ้าข้อความไหนหาไม่เจอจะขึ้น `!`)
+
+### 👁 Preview (แบบ WordPress)
+- ปุ่ม **Preview** ใน topbar เปิดหน้าเว็บเต็มในแท็บใหม่ (`?preview=1`) ไม่มีกรอบ builder / guides / ปุ่มสลับสไลด์
+- กดซ้ำจะใช้แท็บ preview เดิม ไม่เปิดแท็บเพิ่ม
+- **อัปเดตอัตโนมัติ**: แก้ใน builder แล้วแท็บ preview รีเฟรชเอง (อ่านจาก localStorage เดียวกัน)
+- แถบด้านบน: ตามหน้าต่าง (≥1024 desktop · 640–1023 tablet · <640 mobile) / Desktop / Tablet / Mobile และปุ่มกลับไปแก้ไข
+- Desktop ถูกจัดวางบน canvas 1440 ถ้าหน้าต่างแคบกว่านั้นจะย่อให้พอดีจอ
 
 ### Pan + Zoom (Figma-style)
 - กด **Space** ค้าง + drag = pan canvas
