@@ -6,11 +6,17 @@
 <title>NGG Layout Builder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Prompt:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Prompt:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Anuphan:wght@300;400;500;600;700&family=Nunito+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- html2canvas-pro is a maintained fork with proper support for modern CSS
      (aspect-ratio, CSS grid, color functions). Used for JPG export. -->
 <script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js" defer></script>
 <style>
+@font-face { font-family: "Moret"; src: url("fonts/Moret-Book.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "NGG FONT"; src: url("fonts/NGGFONT-Regular.woff2") format("woff2"); font-weight: 100 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "NGG FONT"; src: url("fonts/NGGFONT-Bold.woff2") format("woff2"); font-weight: 600 900; font-style: normal; font-display: swap; }
+/* NGG 2026 site preview — body type from the prototype (Anuphan TH / Nunito Sans EN) */
+.section .n26 { font-family: 'Anuphan', 'Nunito Sans', system-ui, sans-serif; color: #161616; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
 :root {
   /* Light theme — aligned to Store Locator design.md (editorial / luxury) */
   --bg: #ffffff;
@@ -665,6 +671,25 @@ body.space-down .canvas-scroll *, body.panning .canvas-scroll * { pointer-events
 .section.selected .ph:not(.has-image) { box-shadow: inset 0 0 0 1px #C7B695; }
 
 .vp-mobile .ph-meta, .vp-mobile .ph-note { display: none; }
+
+/* 2026 shoot guides (overlays on placeholders) */
+.g-safe { position: absolute; z-index: 4; border: 1.5px dashed #2480f5; background: rgba(36,128,245,.12); pointer-events: none; }
+.g-safe span, .g-nav span { position: absolute; left: 6px; top: 4px; font: 600 9px 'JetBrains Mono', monospace; letter-spacing: .8px; color: #fff; background: #2480f5; padding: 1px 5px; border-radius: 2px; }
+.g-nav { position: absolute; z-index: 4; left: 0; right: 0; top: 0; border-bottom: 1.5px dashed rgba(170,24,44,.8); background: rgba(170,24,44,.10); pointer-events: none; }
+.g-nav span { color: #fff; background: rgba(170,24,44,.85); left: auto; right: 6px; }
+.g-shot { position: absolute; z-index: 4; left: 6px; bottom: 6px; font: 500 9px 'JetBrains Mono', monospace; color: #fff; background: rgba(15,17,21,.72); padding: 2px 6px; border-radius: 2px; pointer-events: none; }
+.g-shot.is-supplied { background: rgba(120,120,120,.85); }
+.vp-mobile .g-safe span, .vp-mobile .g-nav span, .vp-mobile .g-shot { font-size: 8px; }
+/* white copy sits on these placeholders → dark empty state, spec label tucked top-right */
+.h26-dark .ph:not(.has-image) { background: #3b2a2d; border-color: #5a4448; align-items: flex-end; justify-content: flex-start; padding: 14px 16px; text-align: right; }
+.h26-dark .ph:not(.has-image) .ph-name, .h26-dark .ph:not(.has-image) .ph-size, .h26-dark .ph:not(.has-image) .ph-meta { color: #d9c9cc; }
+.h26-dark .ph:not(.has-image) .ph-note { display: none; }
+.h26-dark .ph-hint { color: #d9c9cc; }
+.shoot-block { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border, #ddd); display: grid; gap: 6px; }
+.shoot-row { display: grid; gap: 3px; }
+.shoot-row label { font-size: 10px; color: var(--text-subtle); }
+.shoot-row select, .shoot-row textarea { width: 100%; }
+#btn-guides.active { border-color: #C7B695; color: #907962; background: rgba(199,182,149,.15); }
 .vp-mobile .ph-name { font-size: 9px; }
 .vp-mobile .ph-size { font-size: 10px; }
 
@@ -1395,6 +1420,184 @@ body.space-down .canvas-scroll *, body.panning .canvas-scroll * { pointer-events
 .scrollbar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 .scrollbar::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
 
+
+/* ============================================================
+   NGG CMS DESIGN SYSTEM — builder chrome only
+   Source: ~/NGG CMS/NGG-CMS (design.md §2–4, prototype-phase2/app/globals.css)
+   Figma CMS-NGG 10ewWldTs6R0F8ylFIPS8N. Font Noto Sans Thai · semantic tokens ·
+   radius sm 4 / md 8 / lg 12 · Button S32/M40 · controls 40–44.
+   The page preview inside the viewports keeps the website's own styling.
+   ============================================================ */
+:root {
+  /* CMS/Color semantic */
+  --surface-bg-default: #fafafb; --surface-bg-card: #ffffff; --surface-overlay: #101016;
+  --text-default: #101016; --text-secondary: #5d5d66; --text-disabled: #a3a3ab; --text-inverse: #ffffff; --text-brand: #aa182c;
+  --border-default: #e0e0e4; --border-subtle: #f0f0f2; --border-focus: #aa182c;
+  --action-primary-bg: #aa182c; --action-primary-bg-hover: #8b1223; --action-secondary-bg-hover: #fdebed;
+  --action-danger-bg: #ef3232; --action-danger-bg-hover: #b11414; --action-disabled-bg: #e0e0e4;
+  --status-success-bg: #e7f8ee; --status-success-text: #035a26; --status-warning-bg: #fff9e7; --status-warning-text: #ba6a00;
+  --status-error-bg: #ffecec; --status-error-text: #b11414; --status-info-bg: #eaf3ff; --status-info-text: #104fb2;
+  --status-neutral-bg: #f0f0f2; --status-neutral-text: #414149;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px;
+  --font-cms: 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+
+  /* builder variables → CMS tokens */
+  --bg: var(--surface-bg-default);
+  --panel: var(--surface-bg-card);
+  --panel-2: var(--surface-bg-default);
+  --panel-hover: var(--border-subtle);
+  --border: var(--border-default);
+  --border-strong: #c7c7cd;
+  --text: var(--text-default);
+  --text-muted: var(--text-secondary);
+  --text-subtle: var(--text-disabled);
+  --accent: var(--text-brand);
+  --accent-strong: var(--action-primary-bg-hover);
+  --accent-soft: var(--action-secondary-bg-hover);
+  --brand: var(--text-brand);
+  --brand-soft: var(--action-secondary-bg-hover);
+  --ink: var(--action-primary-bg);
+  --canvas-bg: var(--border-subtle);
+  --font-serif: var(--font-cms);
+  --shadow-sm: 0 1px 2px #0000000d;
+  --shadow: 0 2px 4px #0000000f, 0 4px 6px -1px #0000001a;
+  --shadow-lg: 0 4px 6px -2px #0000000d, 0 10px 15px -3px #0000001a;
+  --warn: var(--status-warning-text);
+  --warn-bg: var(--status-warning-bg);
+}
+/* CMS has no dark theme in Figma — derived from the neutral + primary ramps */
+[data-theme="dark"] {
+  --surface-bg-default: #101016; --surface-bg-card: #26262d; --text-default: #fafafb; --text-secondary: #c7c7cd; --text-disabled: #7c7c85;
+  --text-brand: #e26870; --border-default: #414149; --border-subtle: #26262d; --border-focus: #e26870;
+  --action-secondary-bg-hover: #4a0711; --status-neutral-bg: #414149; --status-neutral-text: #f0f0f2;
+  --bg: #101016; --panel: #26262d; --panel-2: #101016; --panel-hover: #414149; --border: #414149; --border-strong: #5d5d66;
+  --text: #fafafb; --text-muted: #c7c7cd; --text-subtle: #7c7c85;
+  --accent: #e26870; --accent-strong: #ef9ca2; --accent-soft: #4a0711; --brand: #e26870; --brand-soft: #4a0711;
+  --ink: #aa182c; --canvas-bg: #08080b;
+}
+
+html, body, button, input, textarea, select { font-family: var(--font-cms); }
+body { font-size: 14px; line-height: 1.6; }
+*:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
+/* ---- Topbar & buttons (Button: Primary / Secondary / Danger, size S = 32) ---- */
+.topbar { gap: 8px; }
+.logo-text { font-weight: 600; font-size: 16px; letter-spacing: 0; }
+.tb-btn {
+  height: 32px; padding: 0 12px; border-radius: var(--radius-md);
+  font-size: 14px; font-weight: 500; line-height: 1.4; letter-spacing: 0; text-transform: none;
+  background: var(--panel); border: 1px solid var(--border); color: var(--text);
+}
+.tb-btn:hover { background: var(--action-secondary-bg-hover); border-color: var(--border); }
+.tb-btn.primary { background: var(--action-primary-bg); border-color: var(--action-primary-bg); color: #fff; }
+.tb-btn.primary:hover { background: var(--action-primary-bg-hover); border-color: var(--action-primary-bg-hover); opacity: 1; }
+.tb-btn.danger { color: var(--action-danger-bg); }
+.tb-btn.danger:hover { background: var(--status-error-bg); border-color: var(--action-danger-bg); color: var(--status-error-text); }
+.tb-btn.icon-only { width: 32px; }
+.tb-btn, .logo-text, .page-type-chip { white-space: nowrap; flex-shrink: 0; }
+.tb-btn:disabled { background: var(--action-disabled-bg); color: var(--text-subtle); border-color: transparent; cursor: not-allowed; }
+#btn-guides.active { background: var(--action-secondary-bg-hover); border-color: var(--action-primary-bg); color: var(--text-brand); }
+
+/* Segmented control (lang / theme / viewport / export format) */
+.lang-toggle, .theme-toggle, .vp-tabs, .format-tabs {
+  background: var(--panel-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 4px; gap: 4px;
+}
+.lang-toggle button, .theme-toggle button, .vp-tab, .fmt-tab {
+  height: 26px; border-radius: var(--radius-sm); font-family: var(--font-cms); font-size: 12px; font-weight: 400; color: var(--text);
+}
+.lang-toggle button:hover, .theme-toggle button:hover, .vp-tab:hover, .fmt-tab:hover { background: var(--panel); }
+.lang-toggle button.active, .theme-toggle button.active, .vp-tab.active, .fmt-tab.active {
+  background: var(--action-primary-bg); color: #fff; box-shadow: none;
+}
+
+/* ---- Panels ---- */
+.panel-title { font-size: 14px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--text); }
+.lib-search input, .ratio-preset, .ratio-inputs input, .color-hex, .text-input, .notes-input, .modal textarea {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-md);
+  font-family: var(--font-cms); font-size: 14px; color: var(--text);
+}
+.lib-search input { height: 40px; padding: 0 12px; }
+.ratio-preset, .ratio-inputs input, .color-hex { height: 36px; padding: 0 12px; font-size: 13px; }
+.text-input, .notes-input { padding: 8px 12px; line-height: 1.6; }
+.lib-search input:focus, .ratio-preset:focus, .ratio-inputs input:focus, .color-hex:focus, .text-input:focus, .notes-input:focus, .modal textarea:focus {
+  border-color: var(--border-focus); outline: none; box-shadow: none;
+}
+.modal textarea { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+/* Tab Item (Default / Active) */
+.lib-tab, .welcome-tab {
+  font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+}
+.lib-tab:hover:not(.active), .welcome-tab:hover { color: var(--text); }
+.lib-tab.active, .welcome-tab.active, [data-theme="dark"] .welcome-tab.active { color: var(--text-brand); border-bottom-color: var(--action-primary-bg); background: transparent; }
+
+.lib-cat-title { font-size: 12px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--text-muted); }
+.lib-item { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--panel); }
+.lib-item:hover { border-color: var(--border); box-shadow: var(--shadow-sm); background: var(--panel); }
+.t-thumb { border-radius: var(--radius-sm); }
+.lib-item-name { font-size: 14px; font-weight: 500; line-height: 1.6; }
+.lib-item-desc { font-size: 12px; line-height: 1.6; color: var(--text-muted); }
+
+/* Badge (Neutral / Info) — rounded-full, Typography/Small */
+.lib-item-meta, .info-badge, .chip, .page-type-chip {
+  font-family: var(--font-cms); font-size: 12px; font-weight: 400; line-height: 1.6; letter-spacing: 0; text-transform: none;
+  background: var(--status-neutral-bg); color: var(--status-neutral-text); border: none; border-radius: 999px; padding: 2px 10px;
+}
+.chip.gold, [data-theme="dark"] .chip.gold, .page-type-chip, [data-theme="dark"] .page-type-chip,
+[data-theme="dark"] .lib-item-meta, [data-theme="dark"] .info-badge { background: var(--action-secondary-bg-hover); color: var(--text-brand); border: none; }
+.chip.mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+
+/* ---- Canvas ---- */
+.vp-label { border-radius: var(--radius-md) var(--radius-md) 0 0; font-family: var(--font-cms); font-size: 12px; }
+.vp-label .name, [data-theme="dark"] .vp-label .name { color: var(--text-brand); font-weight: 600; }
+.section.selected { outline: 3px solid var(--action-primary-bg); }
+.sec-ctrl-btn { border-radius: var(--radius-sm); background: rgba(16,16,22,.8); }
+.sec-ctrl-btn:hover { background: var(--action-primary-bg); }
+.sec-ctrl-btn.delete:hover { background: var(--action-danger-bg); }
+.drop-indicator { background: var(--action-primary-bg); }
+.drop-indicator.active { box-shadow: 0 0 8px rgba(170,24,44,.5); }
+.ph:hover, .ph.dragover { border-color: var(--action-primary-bg); }
+.section.selected .ph:not(.has-image) { box-shadow: inset 0 0 0 1px var(--action-primary-bg); }
+
+/* ---- Inspector ---- */
+.insp-label, .ratio-label { font-size: 14px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--text); }
+.insp-name { font-family: var(--font-cms); font-size: 20px; font-weight: 600; line-height: 1.4; }
+.insp-desc, .image-note, .notes-block { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.image-card { background: var(--panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; }
+.image-card-name { font-size: 14px; font-weight: 500; }
+.dev-tabs { background: var(--panel-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 4px; gap: 4px; }
+.dev-tab { height: 28px; border-radius: var(--radius-sm); font-size: 12px; color: var(--text); }
+.dev-tab.active { background: var(--action-primary-bg); color: #fff; box-shadow: none; }
+.dev-tab.active .dev-dot { background: #fff; }
+.image-thumb { border-radius: var(--radius-sm); }
+.image-card-actions button { height: 32px; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; background: var(--panel); border: 1px solid var(--border); }
+.image-card-actions button:hover { background: var(--action-secondary-bg-hover); }
+.image-card-actions button.danger { color: var(--action-danger-bg); }
+.image-card-actions button.danger:hover { background: var(--status-error-bg); border-color: var(--action-danger-bg); color: var(--status-error-text); }
+.ratio-reset, .text-reset { border-radius: var(--radius-sm); }
+.text-field-head label, .shoot-row label { font-size: 12px; font-weight: 500; color: var(--text-muted); text-transform: none; letter-spacing: 0; }
+.shoot-block { border-top: 1px solid var(--border-subtle); }
+.color-preset { border-radius: 999px; }
+
+/* ---- Modals (Modal / Confirm Dialog) ---- */
+.modal, .welcome-modal { border-radius: var(--radius-lg); border: none; box-shadow: var(--shadow-lg); }
+.modal-title, .welcome-title { font-family: var(--font-cms); font-size: 20px; font-weight: 600; line-height: 1.4; }
+.welcome-sub { font-size: 14px; color: var(--text-muted); }
+.tmpl-card { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.tmpl-card:hover { border-color: var(--action-primary-bg); box-shadow: var(--shadow); }
+.tmpl-card-name { font-family: var(--font-cms); font-size: 14px; font-weight: 600; }
+.tmpl-card-desc { font-size: 12px; line-height: 1.6; }
+.tmpl-card-count, [data-theme="dark"] .tmpl-card-count { background: var(--status-neutral-bg); color: var(--status-neutral-text); border-radius: 999px; }
+
+/* ---- Alert / toast ---- */
+.toast { background: var(--surface-overlay); color: #fff; border-radius: var(--radius-md); font-size: 14px; border-left: 3px solid var(--status-info-text); box-shadow: var(--shadow-lg); }
+.toast.success { border-left-color: #38c872; }
+.toast.error { border-left-color: #ef3232; }
+.ph-img-btn:hover { background: var(--action-primary-bg); }
+.mini-row[data-shape="bar-mid"] { background: #c7c7cd; }
+.mini-row[data-shape="bar-stats"] { background: repeating-linear-gradient(90deg, #c7c7cd 0 12px, transparent 12px 18px); }
+
 </style>
 </head>
 <body>
@@ -1419,9 +1622,11 @@ body.space-down .canvas-scroll *, body.panning .canvas-scroll * { pointer-events
     <svg viewBox="0 0 48 48" width="18" height="18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M36.7279 36.7279C33.4706 39.9853 28.9706 42 24 42C14.0589 42 6 33.9411 6 24C6 14.0589 14.0589 6 24 6C28.9706 6 33.4706 8.01472 36.7279 11.2721C38.3859 12.9301 42 17 42 17" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 8V17H33" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
 
-  <button class="tb-btn primary" id="btn-new" title="New project / pick template">＋ <span data-i18n="new">New</span></button>
+  <button class="tb-btn" id="btn-new" title="New project / pick template">＋ <span data-i18n="new">New</span></button>
   <button class="tb-btn danger" id="btn-reset" data-i18n="reset">Reset</button>
   <button class="tb-btn" id="btn-import" data-i18n="import">Import</button>
+  <button class="tb-btn" id="btn-guides" title="Copy-safe zones & nav overlay"><span data-i18n="guides">Guides</span></button>
+  <button class="tb-btn" id="btn-shotlist" title="Download shot list (CSV)">⬇ <span data-i18n="shot_list">Shot list</span></button>
   <button class="tb-btn primary" id="btn-export" data-i18n="export">Export</button>
 
   <div class="theme-toggle">
@@ -1447,6 +1652,7 @@ body.space-down .canvas-scroll *, body.panning .canvas-scroll * { pointer-events
     </div>
     <div class="lib-tabs">
       <button class="lib-tab active" data-cat="all" data-i18n="cat_all">All</button>
+      <button class="lib-tab" data-cat="ngg26" data-i18n="cat_ngg26">NGG 2026</button>
       <button class="lib-tab" data-cat="ngg" data-i18n="cat_ngg">NGG</button>
       <button class="lib-tab" data-cat="generic" data-i18n="cat_generic">Generic</button>
     </div>
@@ -1592,7 +1798,12 @@ const I18N = {
     subtitle: 'Homepage spec tool',
     reset: 'Reset', import: 'Import', export: 'Export',
     library: 'Library', inspector: 'Inspector', layout: 'Layout',
-    cat_all: 'All', cat_ngg: 'NGG', cat_generic: 'Generic',
+    cat_all: 'All', cat_ngg: 'NGG', cat_generic: 'Generic', cat_ngg26: 'NGG 2026',
+    guides: 'Guides', shot_list: 'Shot list', shoot_brief: 'Shoot brief', shot_type: 'Shot type', talent: 'Talent',
+    safe_d: 'Copy zone · desktop', safe_m: 'Copy zone · mobile', brief: 'Brief (mood, styling, props, light)', status: 'Status',
+    status_mood: 'Mood ref', status_final: 'Final selected',
+    toast_shotlist: 'Shot list downloaded', toast_shotlist_empty: 'No image slots in this layout',
+    toast_quota: 'Browser storage is full — export JSON and remove some images',
     search: 'Search sections...',
     copy: 'Copy', apply: 'Apply',
     opt_imgs: 'Include uploaded images',
@@ -1664,7 +1875,12 @@ const I18N = {
     subtitle: 'เครื่องมือสเปคหน้าแรก',
     reset: 'รีเซ็ต', import: 'นำเข้า', export: 'ส่งออก',
     library: 'คลัง', inspector: 'รายละเอียด', layout: 'เลย์เอาต์',
-    cat_all: 'ทั้งหมด', cat_ngg: 'NGG', cat_generic: 'ทั่วไป',
+    cat_all: 'ทั้งหมด', cat_ngg: 'NGG', cat_generic: 'ทั่วไป', cat_ngg26: 'NGG 2026',
+    guides: 'ไกด์', shot_list: 'Shot list', shoot_brief: 'Brief การถ่าย', shot_type: 'ประเภทภาพ', talent: 'นายแบบ/นางแบบ',
+    safe_d: 'พื้นที่ข้อความ · desktop', safe_m: 'พื้นที่ข้อความ · มือถือ', brief: 'Brief (mood, สไตลิ่ง, พร็อพ, แสง)', status: 'สถานะ',
+    status_mood: 'รูป mood อ้างอิง', status_final: 'รูปจริงที่เลือกแล้ว',
+    toast_shotlist: 'ดาวน์โหลด shot list แล้ว', toast_shotlist_empty: 'layout นี้ไม่มีช่องรูป',
+    toast_quota: 'พื้นที่เก็บข้อมูลของเบราว์เซอร์เต็ม — export JSON แล้วลบรูปบางส่วน',
     search: 'ค้นหา section...',
     copy: 'คัดลอก', apply: 'ใช้',
     opt_imgs: 'รวมรูปภาพที่อัปโหลด',
@@ -2451,6 +2667,490 @@ const SECTIONS = {
    collection -> house brands (logos + feature) -> campaign banner ->
    editorial -> craftsmanship (feature + 3-col) -> become a member ->
    benefits -> visit-store CTA -> footer. */
+/* ============================================================
+   NGG 2026 — HOMEPAGE (Shoot Planner)
+   Mirrors ~/NGG 2026/ngg-web-prototype/app/page.tsx + home.module.css.
+   Breakpoint in the prototype is 1024px, so the Tablet (768) and Mobile (375)
+   viewports both use the *mobile* crop of each image (spec.m).
+   Sizes are delivery px (≈2× the rendered size at 1440 / 375).
+   ============================================================ */
+const SHOT_TYPES = {
+  lifestyle: { en: 'Lifestyle / model', th: 'ไลฟ์สไตล์ / นายแบบ-นางแบบ' },
+  stilllife: { en: 'Still life (styled product)', th: 'สติลไลฟ์ (จัดวางสินค้า)' },
+  packshot:  { en: 'Packshot (product on #F9F9F9)', th: 'แพ็กช็อต (สินค้าบนพื้น #F9F9F9)' },
+  texture:   { en: 'Background / texture', th: 'พื้นหลัง / เท็กซ์เจอร์' },
+  editorial: { en: 'Editorial / story', th: 'เอดิทอเรียล / เล่าเรื่อง' },
+  supplied:  { en: 'Supplied (not in shoot)', th: 'ได้รับไฟล์มา (ไม่ต้องถ่าย)' },
+};
+const TALENT = {
+  none:   { en: 'No talent', th: 'ไม่มีคน' },
+  female: { en: 'Female model', th: 'นางแบบ' },
+  male:   { en: 'Male model', th: 'นายแบบ' },
+  couple: { en: 'Couple', th: 'คู่รัก' },
+  hand:   { en: 'Hand / detail', th: 'มือ / ดีเทล' },
+  family: { en: 'Family / group', th: 'ครอบครัว / กลุ่ม' },
+};
+const SAFE_ZONES = {
+  none:   { en: 'No copy over image', th: 'ไม่มีข้อความทับรูป' },
+  left:   { en: 'Copy left → subject right', th: 'ข้อความซ้าย → ตัวแบบขวา' },
+  right:  { en: 'Copy right → subject left', th: 'ข้อความขวา → ตัวแบบซ้าย' },
+  center: { en: 'Copy centre → keep centre clean', th: 'ข้อความกลาง → เว้นกลางภาพ' },
+  bottom: { en: 'Copy bottom → subject upper half', th: 'ข้อความล่าง → ตัวแบบครึ่งบน' },
+};
+
+/* spec: desktop w×h + mobile (m) w×h; o = { shot, talent, safe:{d,m}, nav, supplied, en, th } */
+function img26(name, dw, dh, mw, mh, o) {
+  o = o || {};
+  return Object.assign(img(name, dw, dh, o.format || 'JPG/WebP', o.en, o.th), {
+    m: mw ? { w: mw, h: mh } : null,
+    shot: o.shot || 'lifestyle',
+    talent: o.talent || 'none',
+    safe: o.safe || { d: 'none', m: 'none' },
+    nav: !!o.nav,
+    supplied: o.shot === 'supplied',
+  });
+}
+
+/* Effective shoot brief for a slot (instance override → spec default) */
+function getShoot(inst, i) {
+  const def = SECTIONS[inst.sectionId];
+  const spec = def && def.images ? def.images[i] : null;
+  const ov = (inst.images[i] && inst.images[i].shoot) || {};
+  const s = spec || {};
+  return {
+    shot: ov.shot || s.shot || 'lifestyle',
+    talent: ov.talent || s.talent || 'none',
+    safeD: ov.safeD || (s.safe && s.safe.d) || 'none',
+    safeM: ov.safeM || (s.safe && s.safe.m) || 'none',
+    brief: ov.brief || '',
+    status: ov.status || 'mood',
+  };
+}
+
+const isDesk = vp => vp === 'desktop';
+const h26 = {
+  /* NGG 2026 type — app/globals.css: headings NGG FONT (TH) / Moret (EN) Light uppercase in brand red;
+     body Anuphan (TH) / Nunito Sans (EN). TH sizes include the 1 Oct readability bump. */
+  H: (vp, lvl, en, color) => {
+    const fs = ({ 1: [56, 36], 2: [36, 24], 3: [26, 20] })[lvl][isDesk(vp) ? 0 : 1];
+    return `font-family:${en ? "'Moret','NGG FONT',serif" : "'NGG FONT','Moret',serif"};font-weight:300;font-size:${fs}px;line-height:${en ? 1.05 : 1.35};letter-spacing:${en ? '.14em' : '0'};text-transform:uppercase;color:${color || '#AA182C'};`;
+  },
+  B: (vp, size, color) => {
+    const fs = ({ l: [20, 16], m: [17, 15], s: [15, 14] })[size || 'm'][isDesk(vp) ? 0 : 1];
+    return `font-family:'Anuphan','Nunito Sans',sans-serif;font-size:${fs}px;line-height:1.6;color:${color || '#161616'};`;
+  },
+  EN: (size) => `font-family:'Nunito Sans','Anuphan',sans-serif;font-size:${size}px;letter-spacing:.05em;line-height:1.3;`,
+  red: '#AA182C', redLight: '#D26978', gray25: '#F9F9F9', ink: '#212121',
+  pad: vp => isDesk(vp) ? '0 80px' : '0 20px',
+  secPad: vp => isDesk(vp) ? '80px 0' : '48px 0',
+  gap: vp => isDesk(vp) ? 24 : 12,
+};
+function h26Head(sec, vp, tk, sk, opts) {
+  opts = opts || {};
+  const col = opts.color;
+  return `<div style="text-align:center;display:grid;gap:${isDesk(vp)?32:20}px;justify-items:center;margin-bottom:${isDesk(vp)?64:28}px;padding:${h26.pad(vp)};">
+    <div style="${h26.H(vp, 2, false, col)}white-space:pre-line;">${etxt(sec, tk)}</div>
+    ${sk ? `<div style="${h26.B(vp, 'l')}max-width:846px;">${etxt(sec, sk)}</div>` : ''}
+  </div>`;
+}
+function h26Link(label, light, vp) {
+  const d = isDesk(vp);
+  return `<span style="display:inline-block;font-family:'Anuphan','Nunito Sans',sans-serif;font-size:${d?15:14}px;font-weight:600;line-height:1.2;text-transform:uppercase;padding:${d?'12px 0 4px':'8px 0 4px'};border-bottom:1px solid currentColor;color:${light?'#fff':'#710014'};">${escapeHtml(label)}</span>`;
+}
+/* Builder-only slide switcher (not part of the page design) */
+function h26SlideTabs(sec, labels, active) {
+  return `<div class="b-chrome" style="display:flex;gap:4px;padding:6px 8px;background:#101016;flex-wrap:wrap;">
+    ${labels.map((l, n) => `<button class="b-slide-btn" data-slide="${n}" data-inst="${sec.id}" style="font:500 10px 'JetBrains Mono',monospace;padding:4px 8px;border-radius:3px;border:1px solid ${n===active?'#aa182c':'#414149'};background:${n===active?'#aa182c':'transparent'};color:${n===active?'#fff':'#c7c7cd'};font-family:'Noto Sans Thai',sans-serif;cursor:pointer;">${n+1} · ${escapeHtml(l)}</button>`).join('')}
+    <span style="font:400 10px 'JetBrains Mono',monospace;color:#7c7c85;align-self:center;margin-left:auto;">builder only</span>
+  </div>`;
+}
+function h26Nav(vp, light) {
+  const c = light ? h26.ink : '#fff';
+  const items = ['Exclusive', 'เครื่องประดับ', 'ทองคำ', 'คอลเลกชัน', 'แบรนด์', 'Rolex'];
+  return `<div style="position:absolute;left:0;right:0;top:0;z-index:3;pointer-events:none;display:flex;align-items:center;justify-content:space-between;padding:${isDesk(vp)?'22px 80px':'14px 20px'};color:${c};${light?'background:rgba(255,255,255,.85);':''}">
+    ${isDesk(vp) ? `<div style="display:flex;gap:28px;font-size:13px;">${items.map(x=>`<span>${x}</span>`).join('')}</div>` : `<span style="font-size:18px;">☰</span>`}
+    <div style="position:absolute;left:50%;transform:translateX(-50%);">${nggLogoSVG(isDesk(vp)?34:24, light ? h26.red : '#fff')}</div>
+    <div style="display:flex;gap:14px;">${NAV_ICONS.search}${isDesk(vp)?NAV_ICONS.account:''}${NAV_ICONS.bag}</div>
+  </div>`;
+}
+
+const HERO_SLIDES = [
+  { label: 'Rolex Lady-Datejust', eyebrow: 'Rolex', title: 'Lady-Datejust', rolex: true },
+  { label: 'Rolex Accessories', eyebrow: 'คอลเล็กชัน', title: 'อุปกรณ์เสริมจาก Rolex', rolex: true },
+  { label: 'Rolex Watchmaking', eyebrow: 'Rolex และความรู้ความชำนาญของช่างทำนาฬิกา', title: 'การสร้างสรรค์อันเป็นเลิศ', rolex: true },
+  { label: 'NGG campaign', rolex: false },
+];
+
+Object.assign(SECTIONS, {
+  h26_hero: {
+    cat: 'ngg26',
+    name: { en: 'Hero Carousel (2026)', th: 'Hero สไลด์ (2026)' },
+    desc: { en: '4-slide full-bleed hero. Slides 1–3 Rolex (supplied), slide 4 NGG campaign. Transparent nav sits on top.', th: 'Hero 4 สไลด์เต็มจอ สไลด์ 1–3 Rolex (ได้รับไฟล์) สไลด์ 4 แคมเปญ NGG เมนูโปร่งใสวางทับด้านบน' },
+    images: [
+      img26('Slide 1 · Rolex Lady-Datejust', 2000, 920, 720, 1280, { shot: 'supplied', safe: { d: 'right', m: 'bottom' }, nav: true, en: 'Rolex Brand Centre asset — do not shoot', th: 'ไฟล์จาก Rolex Brand Centre — ไม่ต้องถ่าย' }),
+      img26('Slide 2 · Rolex Accessories', 2000, 920, 720, 1280, { shot: 'supplied', safe: { d: 'right', m: 'bottom' }, nav: true, en: 'Rolex Brand Centre asset — do not shoot', th: 'ไฟล์จาก Rolex Brand Centre — ไม่ต้องถ่าย' }),
+      img26('Slide 3 · Rolex Watchmaking', 2000, 920, 720, 1280, { shot: 'supplied', safe: { d: 'right', m: 'bottom' }, nav: true, en: 'Rolex Brand Centre asset — do not shoot', th: 'ไฟล์จาก Rolex Brand Centre — ไม่ต้องถ่าย' }),
+      img26('Slide 4 · NGG campaign', 2000, 920, 720, 1280, { shot: 'lifestyle', talent: 'female', safe: { d: 'left', m: 'bottom' }, nav: true, en: 'Model right ⅔, copy left. Mobile: subject in upper half — bottom 35% darkens for copy. Shoot desktop & mobile as separate frames or leave wide margins.', th: 'ตัวแบบอยู่ขวา ⅔ ข้อความซ้าย · มือถือ: ตัวแบบอยู่ครึ่งบน ล่าง 35% มีเงาดำสำหรับข้อความ · ถ่ายแยกเฟรม desktop/mobile หรือเผื่อขอบกว้าง' }),
+    ],
+    texts: {
+      title: { label: { en: 'NGG slide title', th: 'หัวข้อสไลด์ NGG' }, default: { en: 'ทุกช่วงเวลา\nที่เป็นของคุณ', th: 'ทุกช่วงเวลา\nที่เป็นของคุณ' } },
+      sub:   { label: { en: 'NGG slide subtitle', th: 'คำบรรยายสไลด์ NGG' }, default: { en: 'ความงดงามที่เติมเต็มทุกช่วงเวลาสำคัญของคุณ', th: 'ความงดงามที่เติมเต็มทุกช่วงเวลาสำคัญของคุณ' } },
+      cta:   { label: { en: 'NGG slide link', th: 'ลิงก์สไลด์ NGG' }, default: { en: 'ดูคอลเลกชัน', th: 'ดูคอลเลกชัน' } },
+    },
+    notes: { en: 'Desktop 2000×920 · Mobile/tablet (<1024) 720×1280. Box keeps the image ratio — nothing extra is cropped. NGG slide: dark left→right shade on desktop, dark bottom shade on mobile.', th: 'Desktop 2000×920 · มือถือ/แท็บเล็ต (<1024) 720×1280 กล่องล็อกสัดส่วนตามรูป ไม่ crop เพิ่ม สไลด์ NGG มีเงาดำซ้าย→ขวาบน desktop และเงาดำด้านล่างบนมือถือ' },
+    render: (vp, sec, lang) => {
+      const n = (sec.ui && sec.ui.slide != null) ? sec.ui.slide : 3;
+      const sl = HERO_SLIDES[n];
+      const d = isDesk(vp);
+      let copy;
+      if (sl.rolex) {
+        copy = `<div style="position:absolute;${d?'left:52%;right:80px;top:50%;transform:translateY(-50%);':'left:20px;right:20px;bottom:76px;'}display:grid;gap:20px;justify-items:start;color:${h26.ink};pointer-events:none;z-index:2;">
+          <div><div style="font-size:${d?22:18}px;font-weight:500;">${escapeHtml(sl.eyebrow)}</div>
+          <div style="font-size:${d?48:30}px;font-weight:700;line-height:1.2;">${escapeHtml(sl.title)}</div></div>
+          <span style="display:inline-flex;height:${d?48:44}px;align-items:center;padding:0 30px;border-radius:999px;background:#37754D;color:#fff;font-size:15px;font-weight:600;">ดูข้อมูลเพิ่มเติม</span>
+        </div>`;
+      } else {
+        copy = `<div style="position:absolute;inset:0;pointer-events:none;z-index:1;background:${d?'linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,0) 55%)':'linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,.35) 35%,rgba(0,0,0,0) 65%)'};"></div>
+        <div style="position:absolute;${d?'left:80px;top:42.7%;':'left:20px;right:20px;bottom:120px;'}display:grid;gap:${d?32:20}px;justify-items:start;color:#fff;pointer-events:none;z-index:2;max-width:628px;">
+          <div style="display:grid;gap:${d?20:12}px;"><div style="${h26.H(vp, 1, false, '#fff')}white-space:pre-line;">${etxt(sec,'title')}</div>
+          <div style="${h26.B(vp, 'l', '#fff')}">${etxt(sec,'sub')}</div></div>
+          ${h26Link(txt(sec,'cta'), true, vp)}
+        </div>`;
+      }
+      const dots = `<div style="position:absolute;left:50%;bottom:${d?40:20}px;transform:translateX(-50%);display:flex;gap:8px;z-index:2;pointer-events:none;">${HERO_SLIDES.map((_,k)=>`<span style="height:6px;width:${k===n?24:6}px;border-radius:3px;background:${sl.rolex?h26.ink:'#fff'};opacity:${k===n?1:.45};"></span>`).join('')}</div>`;
+      return `<div class="s-block n26 ${sl.rolex ? '' : 'h26-dark'}" style="position:relative;background:#1a0306;">
+        <div style="position:relative;">
+          ${phEl(sec, n, lang, vp)}
+          ${h26Nav(vp, sl.rolex)}
+          ${copy}${dots}
+        </div>
+        ${h26SlideTabs(sec, HERO_SLIDES.map(x => x.label), n)}
+      </div>`;
+    }
+  },
+
+  h26_intro: {
+    cat: 'ngg26',
+    name: { en: 'Intro (Photo Background)', th: 'Intro (รูปพื้นหลัง)' },
+    desc: { en: 'Full-bleed photo/texture behind brandmark + heritage line', th: 'รูป/เท็กซ์เจอร์เต็มจอ ด้านหลังโลโก้และข้อความประวัติแบรนด์' },
+    images: [ img26('Intro background', 2880, 840, 750, 640, { shot: 'texture', safe: { d: 'center', m: 'center' }, en: 'Dark red-toned texture, low detail in the centre — white copy sits on top. Cropped with cover.', th: 'เท็กซ์เจอร์โทนแดงเข้ม ตรงกลางเรียบ เพราะมีข้อความสีขาววางทับ (crop แบบ cover)' }) ],
+    texts: {
+      title: { label: { en: 'Heading', th: 'หัวข้อ' }, default: { en: 'ผู้นำอุตสาหกรรมเครื่องประดับไทย\nตั้งแต่ปี พ.ศ. 2487', th: 'ผู้นำอุตสาหกรรมเครื่องประดับไทย\nตั้งแต่ปี พ.ศ. 2487' } },
+      cta: { label: { en: 'Link', th: 'ลิงก์' }, default: { en: 'เรื่องราวของเรา', th: 'เรื่องราวของเรา' } },
+    },
+    notes: { en: 'Padding 80px desktop / 40px mobile. Fallback colour #8D0C20.', th: 'ระยะขอบ 80px desktop / 40px มือถือ สีสำรอง #8D0C20' },
+    render: (vp, sec, lang) => `<div class="s-block n26 h26-dark" style="position:relative;background:#8D0C20;">
+      ${phEl(sec, 0, lang, vp)}
+      <div style="position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:${isDesk(vp)?32:20}px;text-align:center;color:#fff;pointer-events:none;padding:0 20px;">
+        <span style="font-size:${isDesk(vp)?22:18}px;">✦</span>
+        <div style="${h26.H(vp, 2, false, '#fff')}white-space:pre-line;">${etxt(sec,'title')}</div>
+        ${h26Link(txt(sec,'cta'), true, vp)}
+      </div>
+    </div>`
+  },
+
+  h26_perfect: {
+    cat: 'ngg26',
+    name: { en: 'Collection Split + Product Rail', th: 'คอลเลกชันแบ่งครึ่ง + แถวสินค้า' },
+    desc: { en: '"Perfect Life": text + 4:5 campaign image, then 4 product packshots', th: '"Perfect Life": ข้อความ + รูปแคมเปญ 4:5 ตามด้วยแพ็กช็อตสินค้า 4 ชิ้น' },
+    images: [
+      img26('Perfect Life · campaign', 1256, 1570, 750, 938, { shot: 'lifestyle', talent: 'female', en: 'Portrait 4:5, no copy on image', th: 'แนวตั้ง 4:5 ไม่มีข้อความทับ' }),
+      ...Array.from({ length: 4 }, (_, k) => img26(`Product ${k + 1}`, 604, 604, 494, 494, { shot: 'packshot', en: 'Centred product on #F9F9F9', th: 'สินค้ากลางภาพ พื้น #F9F9F9' })),
+    ],
+    texts: {
+      head: { label: { en: 'Section heading', th: 'หัวข้อ section' }, default: { en: 'เครื่องประดับที่สมบูรณ์แบบ\nสำหรับทุกบทของชีวิต', th: 'เครื่องประดับที่สมบูรณ์แบบ\nสำหรับทุกบทของชีวิต' } },
+      sub: { label: { en: 'Section subtitle', th: 'คำบรรยาย section' }, default: { en: 'คัดสรรเครื่องประดับที่ออกแบบมาเพื่อเป็นส่วนหนึ่งของทุกช่วงเวลาอันมีความหมายในชีวิตคุณ', th: 'คัดสรรเครื่องประดับที่ออกแบบมาเพื่อเป็นส่วนหนึ่งของทุกช่วงเวลาอันมีความหมายในชีวิตคุณ' } },
+      name: { label: { en: 'Collection name', th: 'ชื่อคอลเลกชัน' }, default: { en: 'Perfect Life', th: 'Perfect Life' } },
+    },
+    notes: { en: 'Desktop: text left / image right (1:1 columns). Mobile: image first. Product rail = carousel on mobile.', th: 'Desktop: ข้อความซ้าย รูปขวา (คอลัมน์ 1:1) มือถือ: รูปก่อน แถวสินค้าเป็น carousel บนมือถือ' },
+    render: (vp, sec, lang) => {
+      const d = isDesk(vp);
+      const cols = d ? 4 : 2;
+      return `<div class="s-block n26" style="padding:${h26.secPad(vp)};">
+        ${h26Head(sec, vp, 'head', 'sub')}
+        <div style="padding:${h26.pad(vp)};display:grid;${d?'grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;':''}gap:${d?24:32}px;">
+          <div style="order:${d?1:2};display:grid;gap:${d?32:20}px;justify-items:center;text-align:center;">
+            <div style="${h26.H(vp, 3, true)}">${etxt(sec,'name')}</div>
+            <div style="${h26.B(vp, 'm')}">สัมผัสความงดงามที่ออกแบบมาเพื่อคุณโดยเฉพาะ</div>
+            ${h26Link('ดูคอลเลกชัน', false, vp)}
+          </div>
+          <div style="order:${d?2:1};">${phEl(sec, 0, lang, vp)}</div>
+        </div>
+        <div style="padding:${h26.pad(vp)};margin-top:${d?64:40}px;display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:${h26.gap(vp)}px;">
+          ${[1,2,3,4].slice(0, d ? 4 : 2).map(k => `<div>${phEl(sec, k, lang, vp)}<div style="padding:20px 8px 0;${h26.EN(16)}">Product name</div></div>`).join('')}
+        </div>
+      </div>`;
+    }
+  },
+
+  h26_trio: {
+    cat: 'ngg26',
+    name: { en: 'Collection Trio (4:5)', th: 'คอลเลกชัน 3 ใบ (4:5)' },
+    desc: { en: 'Perfect Moment / Love / Gold — three portrait cards', th: 'Perfect Moment / Love / Gold — การ์ดแนวตั้ง 3 ใบ' },
+    images: ['Perfect Moment', 'Perfect Love', 'Perfect Gold'].map(nm => img26(nm, 822, 1028, 600, 750, { shot: 'lifestyle', en: 'Portrait 4:5. Keep the three as a set (same light, same crop distance).', th: 'แนวตั้ง 4:5 ทั้ง 3 รูปต้องเป็นชุดเดียวกัน (แสงเดียวกัน ระยะ crop เท่ากัน)' })),
+    texts: {},
+    notes: { en: 'Desktop 3-col grid. Mobile carousel, card = 80% width.', th: 'Desktop 3 คอลัมน์ มือถือเป็น carousel การ์ดกว้าง 80%' },
+    render: (vp, sec, lang) => {
+      const d = isDesk(vp);
+      const names = ['Perfect Moment', 'Perfect Love', 'Perfect Gold'];
+      return `<div class="s-block n26" style="padding:${h26.secPad(vp)};overflow:hidden;">
+        <div style="padding:${h26.pad(vp)};display:grid;grid-template-columns:${d?'repeat(3,minmax(0,1fr))':'80% 80% 80%'};gap:${h26.gap(vp)}px;">
+          ${names.map((nm, k) => `<div style="display:grid;gap:20px;justify-items:center;text-align:center;">${phEl(sec, k, lang, vp)}
+            <div style="${h26.H(vp, 3, true)}">${nm}</div>
+            <div style="${h26.B(vp, 'm')}padding:0 24px;">สัมผัสความงดงามที่ออกแบบมาเพื่อคุณโดยเฉพาะ</div>${h26Link('ดูคอลเลกชัน', false, vp)}</div>`).join('')}
+        </div>
+      </div>`;
+    }
+  },
+
+  h26_rolex_wom: {
+    cat: 'ngg26',
+    name: { en: 'Rolex Retailer Banner', th: 'แบนเนอร์ Rolex Retailer' },
+    desc: { en: 'Full-width Rolex boutique banner (supplied by Rolex)', th: 'แบนเนอร์ร้าน Rolex เต็มความกว้าง (ไฟล์จาก Rolex)' },
+    images: [ img26('Rolex boutique', 1440, 479, 375, 458, { shot: 'supplied', en: 'Rolex Brand Centre — do not crop, max 1920 wide', th: 'ไฟล์ Rolex Brand Centre — ห้าม crop กว้างสุด 1920' }) ],
+    texts: {},
+    notes: { en: 'Placement per Rolex guideline A15. Not part of the NGG shoot.', th: 'ตำแหน่งตาม guideline Rolex A15 ไม่อยู่ในงานถ่าย NGG' },
+    render: (vp, sec, lang) => `<div class="s-block n26">${phEl(sec, 0, lang, vp)}</div>`
+  },
+
+  h26_featured: {
+    cat: 'ngg26',
+    name: { en: 'Featured Jewellery Rail', th: 'แถวเครื่องประดับแนะนำ' },
+    desc: { en: 'Product carousel (packshots, 1:1)', th: 'Carousel สินค้า (แพ็กช็อต 1:1)' },
+    images: Array.from({ length: 4 }, (_, k) => img26(`Featured ${k + 1}`, 604, 604, 494, 494, { shot: 'packshot', en: 'Centred product on #F9F9F9', th: 'สินค้ากลางภาพ พื้น #F9F9F9' })),
+    texts: {
+      head: { label: { en: 'Heading', th: 'หัวข้อ' }, default: { en: 'เครื่องประดับแนะนำ', th: 'เครื่องประดับแนะนำ' } },
+      sub: { label: { en: 'Subtitle', th: 'คำบรรยาย' }, default: { en: 'เครื่องประดับชิ้นโดดเด่นที่คัดสรรมาเพื่อคุณ', th: 'เครื่องประดับชิ้นโดดเด่นที่คัดสรรมาเพื่อคุณ' } },
+    },
+    notes: { en: 'Live site shows 8 products from the catalogue — packshots come from the product team, not the mood shoot.', th: 'เว็บจริงแสดง 8 ชิ้นจากแคตตาล็อก แพ็กช็อตมาจากทีมสินค้า ไม่ใช่งานถ่าย mood' },
+    render: (vp, sec, lang) => {
+      const d = isDesk(vp);
+      return `<div class="s-block n26" style="padding:${h26.secPad(vp)};overflow:hidden;">
+        ${h26Head(sec, vp, 'head', 'sub')}
+        <div style="padding:${h26.pad(vp)};display:grid;grid-template-columns:${d?'repeat(4,302px) 120px':'247px 247px'};gap:${h26.gap(vp)}px;">
+          ${[0,1,2,3].slice(0, d ? 4 : 2).map(k => `<div>${phEl(sec, k, lang, vp)}<div style="padding:20px 8px 0;${h26.EN(16)}">Product name</div></div>`).join('')}
+          ${d ? `<div style="background:${h26.gray25};"></div>` : ''}
+        </div>
+        <div style="text-align:center;margin-top:32px;">${h26Link('ดูเครื่องประดับทั้งหมด', false, vp)}</div>
+      </div>`;
+    }
+  },
+
+  h26_seasonal: {
+    cat: 'ngg26',
+    name: { en: 'Seasonal Collection', th: 'คอลเลกชันประจำฤดูกาล' },
+    desc: { en: 'Grey band: text left, 5:4 campaign image right', th: 'แถบเทา ข้อความซ้าย รูปแคมเปญ 5:4 ขวา' },
+    images: [ img26('Seasonal campaign', 1634, 1306, 750, 600, { shot: 'lifestyle', en: 'Landscape 5:4, no copy on image', th: 'แนวนอน 5:4 ไม่มีข้อความทับ' }) ],
+    texts: {
+      title: { label: { en: 'Heading', th: 'หัวข้อ' }, default: { en: 'คอลเลกชัน\nประจำฤดูกาล', th: 'คอลเลกชัน\nประจำฤดูกาล' } },
+      sub: { label: { en: 'Body', th: 'เนื้อหา' }, default: { en: 'ดีไซน์ใหม่ล่าสุดที่รังสรรค์ขึ้นสำหรับฤดูกาลนี้', th: 'ดีไซน์ใหม่ล่าสุดที่รังสรรค์ขึ้นสำหรับฤดูกาลนี้' } },
+    },
+    notes: { en: 'Background #F9F9F9. Desktop columns 599 : 817. Mobile: image first.', th: 'พื้น #F9F9F9 คอลัมน์ desktop 599 : 817 มือถือรูปขึ้นก่อน' },
+    render: (vp, sec, lang) => {
+      const d = isDesk(vp);
+      return `<div class="s-block n26" style="background:${h26.gray25};display:grid;${d?'grid-template-columns:minmax(0,599fr) minmax(0,817fr);padding:80px 0;':''}align-items:center;">
+        <div style="order:${d?1:2};display:grid;gap:${d?32:20}px;justify-items:center;text-align:center;padding:${d?'0 0 0 80px':'40px 20px'};">
+          <div style="${h26.H(vp, 2)}white-space:pre-line;">${etxt(sec,'title')}</div>
+          <div style="${h26.B(vp, 'm')}max-width:410px;">${etxt(sec,'sub')}</div>${h26Link('ดูคอลเลกชัน', false, vp)}
+        </div>
+        <div style="order:${d?2:1};">${phEl(sec, 0, lang, vp)}</div>
+      </div>`;
+    }
+  },
+
+  h26_brands: {
+    cat: 'ngg26',
+    name: { en: 'House Brands Slider', th: 'สไลด์แบรนด์ในเครือ' },
+    desc: { en: 'Brand logo row + one 5:4 image per brand (Zoullink / D\'shine / Gemalyn)', th: 'แถวโลโก้แบรนด์ + รูป 5:4 ต่อแบรนด์ (Zoullink / D\'shine / Gemalyn)' },
+    images: ['Zoullink', "D'shine", 'Gemalyn'].map(nm => img26(`${nm} · brand image`, 1736, 1389, 750, 600, { shot: 'lifestyle', en: 'Landscape 5:4. Left arrow sits on the image at mid-height (keep left 80px clean).', th: 'แนวนอน 5:4 มีปุ่มลูกศรซ้ายวางทับกลางภาพด้านซ้าย (เว้นซ้าย 80px)' })),
+    texts: {
+      head: { label: { en: 'Heading', th: 'หัวข้อ' }, default: { en: 'โลกแห่งแบรนด์ในเครือ NGG', th: 'โลกแห่งแบรนด์ในเครือ NGG' } },
+      sub: { label: { en: 'Subtitle', th: 'คำบรรยาย' }, default: { en: 'ค้นพบแบรนด์เครื่องประดับในเครือที่มีเอกลักษณ์เฉพาะตัว', th: 'ค้นพบแบรนด์เครื่องประดับในเครือที่มีเอกลักษณ์เฉพาะตัว' } },
+    },
+    notes: { en: 'Each brand has its own mood — brief each slot separately. Desktop columns 868 : 572.', th: 'แต่ละแบรนด์มี mood ของตัวเอง ใส่ brief แยกทีละช่อง คอลัมน์ desktop 868 : 572' },
+    render: (vp, sec, lang) => {
+      const d = isDesk(vp);
+      const n = (sec.ui && sec.ui.slide != null) ? sec.ui.slide : 0;
+      const brands = ['Zoullink', "D'shine", 'Gemalyn'];
+      const copy = ['เครื่องประดับที่สะท้อนตัวตน\nและเชื่อมโยงทุกความหมายในชีวิต', 'ความเปล่งประกายในแบบของคุณ\nสำหรับทุกวันที่พิเศษ', 'อัญมณีสีสันสดใส\nที่เล่าเรื่องราวของคุณ'];
+      const logos = ['Zoullink', "D'shine", 'Gemalyn', '24K', 'Charmmy', 'Tariz', 'Diamond Today'];
+      return `<div class="s-block n26" style="padding:${h26.secPad(vp)};">
+        ${h26Head(sec, vp, 'head', 'sub')}
+        <div style="padding:${h26.pad(vp)};display:flex;flex-wrap:wrap;justify-content:${d?'space-between':'center'};gap:16px 28px;margin-bottom:${d?64:40}px;">
+          ${logos.map(l => `<span style="font-family:'Nunito Sans',sans-serif;font-weight:700;font-size:${d?15:12}px;text-transform:uppercase;letter-spacing:.14em;color:#999;">${l}</span>`).join('')}
+        </div>
+        <div style="display:grid;${d?'grid-template-columns:minmax(0,868fr) minmax(0,572fr);align-items:center;':''}">
+          <div style="position:relative;">${phEl(sec, n, lang, vp)}
+            <span style="position:absolute;left:20px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;pointer-events:none;">‹</span></div>
+          <div style="display:grid;gap:${d?24:20}px;justify-items:center;text-align:center;padding:${d?'0 64px':'32px 20px 0'};">
+            <div style="${h26.H(vp, 3, true)}">${brands[n]}</div>
+            <div style="${h26.B(vp, 'm')}white-space:pre-line;">${copy[n]}</div>${h26Link('ดูคอลเลกชัน', false, vp)}
+          </div>
+        </div>
+        ${h26SlideTabs(sec, brands, n)}
+      </div>`;
+    }
+  },
+
+  h26_rolex_oyster: {
+    cat: 'ngg26',
+    name: { en: 'Rolex Oyster Banner', th: 'แบนเนอร์ Rolex Oyster' },
+    desc: { en: 'Full-width Rolex story banner (supplied by Rolex)', th: 'แบนเนอร์เรื่องราว Rolex เต็มความกว้าง (ไฟล์จาก Rolex)' },
+    images: [ img26('Rolex Oyster Story', 1440, 619, 375, 517, { shot: 'supplied', en: 'Rolex Brand Centre — do not crop', th: 'ไฟล์ Rolex Brand Centre — ห้าม crop' }) ],
+    texts: {},
+    notes: { en: 'Not part of the NGG shoot.', th: 'ไม่อยู่ในงานถ่าย NGG' },
+    render: (vp, sec, lang) => `<div class="s-block n26">${phEl(sec, 0, lang, vp)}</div>`
+  },
+
+  h26_articles: {
+    cat: 'ngg26',
+    name: { en: 'Articles (4:3)', th: 'บทความ (4:3)' },
+    desc: { en: 'Three editorial cards', th: 'การ์ดบทความ 3 ใบ' },
+    images: Array.from({ length: 3 }, (_, k) => img26(`Article ${k + 1}`, 822, 617, 494, 371, { shot: 'editorial', en: 'Landscape 4:3 cover image', th: 'รูปปกแนวนอน 4:3' })),
+    texts: {
+      head: { label: { en: 'Heading', th: 'หัวข้อ' }, default: { en: 'บทความ', th: 'บทความ' } },
+      sub: { label: { en: 'Subtitle', th: 'คำบรรยาย' }, default: { en: 'เรื่องราว เคล็ดลับ และแรงบันดาลใจจากโลกของเครื่องประดับ', th: 'เรื่องราว เคล็ดลับ และแรงบันดาลใจจากโลกของเครื่องประดับ' } },
+    },
+    notes: { en: 'Desktop 3-col. Mobile carousel, card 247px.', th: 'Desktop 3 คอลัมน์ มือถือ carousel การ์ด 247px' },
+    render: (vp, sec, lang) => {
+      const d = isDesk(vp);
+      return `<div class="s-block n26" style="padding:${h26.secPad(vp)};overflow:hidden;">
+        ${h26Head(sec, vp, 'head', 'sub')}
+        <div style="padding:${h26.pad(vp)};display:grid;grid-template-columns:${d?'repeat(3,minmax(0,1fr))':'247px 247px'};gap:${h26.gap(vp)}px;">
+          ${[0,1,2].slice(0, d ? 3 : 2).map(k => `<div>${phEl(sec, k, lang, vp)}<div style="padding:20px 8px 0;font-size:${d?14:13}px;line-height:1.5;color:#D26978;"><b style="color:#AA182C;font-weight:600;">หมวดบทความ</b> · 12 พ.ย. 2026</div><div style="padding:8px 8px 0;font-size:16px;line-height:1.35;">หัวข้อบทความตัวอย่าง</div></div>`).join('')}
+        </div>
+        <div style="text-align:center;margin-top:32px;">${h26Link('ดูบทความทั้งหมด', false, vp)}</div>
+      </div>`;
+    }
+  },
+
+  h26_discover: {
+    cat: 'ngg26',
+    name: { en: 'Discover NGG (16:9)', th: 'รู้จัก NGG (16:9)' },
+    desc: { en: '16:9 brand image + three craft pillars', th: 'รูปแบรนด์ 16:9 + 3 จุดเด่นงานฝีมือ' },
+    images: [ img26('Discover NGG', 2560, 1440, 750, 422, { shot: 'editorial', talent: 'hand', en: 'Craftsmanship / atelier / store. 16:9, no copy on image.', th: 'งานช่าง / เวิร์กช็อป / หน้าร้าน 16:9 ไม่มีข้อความทับ' }) ],
+    texts: {
+      head: { label: { en: 'Heading', th: 'หัวข้อ' }, default: { en: 'รู้จัก NGG Jewellery', th: 'รู้จัก NGG Jewellery' } },
+      sub: { label: { en: 'Subtitle', th: 'คำบรรยาย' }, default: { en: 'กว่า 80 ปีแห่งความเชี่ยวชาญในงานเครื่องประดับไทย', th: 'กว่า 80 ปีแห่งความเชี่ยวชาญในงานเครื่องประดับไทย' } },
+    },
+    notes: { en: 'Muted background. Pillars: งานฝีมือ / ความเชี่ยวชาญ / บริการครบวงจร (accordion on mobile).', th: 'พื้นหลังเทาอ่อน จุดเด่น: งานฝีมือ / ความเชี่ยวชาญ / บริการครบวงจร (accordion บนมือถือ)' },
+    render: (vp, sec, lang) => {
+      const d = isDesk(vp);
+      const pillars = ['งานฝีมือ', 'ความเชี่ยวชาญ', 'บริการครบวงจร'];
+      return `<div class="s-block n26" style="background:${h26.gray25};padding:${h26.secPad(vp)};">
+        ${h26Head(sec, vp, 'head', 'sub')}
+        <div style="padding:${h26.pad(vp)};">${phEl(sec, 0, lang, vp)}
+          <div style="display:grid;${d?'grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr) 1px minmax(0,1fr);gap:40px;margin-top:64px;':'gap:20px;margin-top:28px;'}text-align:center;">
+            ${pillars.map((p, k) => `${k && d ? `<i style="background:${h26.redLight};height:85px;"></i>` : ''}<div style="${h26.H(vp, 3)}">${p}</div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    }
+  },
+
+  h26_member: {
+    cat: 'ngg26',
+    name: { en: 'Membership', th: 'สมัครสมาชิก' },
+    desc: { en: 'Brandmark + membership CTA (no image)', th: 'โลโก้ + ชวนสมัครสมาชิก (ไม่มีรูป)' },
+    images: [],
+    texts: {
+      title: { label: { en: 'Heading', th: 'หัวข้อ' }, default: { en: 'สมัครสมาชิก', th: 'สมัครสมาชิก' } },
+      sub: { label: { en: 'Body', th: 'เนื้อหา' }, default: { en: 'รับสิทธิพิเศษและข้อเสนอเฉพาะสำหรับสมาชิก NGG', th: 'รับสิทธิพิเศษและข้อเสนอเฉพาะสำหรับสมาชิก NGG' } },
+    },
+    notes: { en: 'Text only.', th: 'ข้อความเท่านั้น' },
+    render: (vp, sec) => `<div class="s-block n26" style="background:${h26.gray25};padding:${isDesk(vp)?'0 0 80px':'0 0 48px'};text-align:center;display:grid;gap:16px;justify-items:center;">
+      <span style="color:${h26.red};font-size:20px;">✦</span>
+      <div style="${h26.H(vp, 2)}">${etxt(sec,'title')}</div>
+      <div style="${h26.B(vp, 'l')}">${etxt(sec,'sub')}</div>${h26Link('ดูสิทธิประโยชน์สมาชิก', false, vp)}
+    </div>`
+  },
+
+  h26_heritage: {
+    cat: 'ngg26',
+    name: { en: 'Service Promises', th: 'บริการของเรา' },
+    desc: { en: '4 promises: free delivery / warranty / buy-back / E-Certificate (no image)', th: '4 บริการ: ส่งฟรี / รับประกัน / รับซื้อคืน / E-Certificate (ไม่มีรูป)' },
+    images: [],
+    texts: {},
+    notes: { en: 'Desktop 4 columns with light-red dividers. Mobile accordion.', th: 'Desktop 4 คอลัมน์ เส้นคั่นสีแดงอ่อน มือถือเป็น accordion' },
+    render: (vp) => {
+      const d = isDesk(vp);
+      const items = ['จัดส่งฟรีทั่วประเทศ', 'รับประกันสินค้า', 'รับซื้อคืนและเทิร์นสินค้า', 'E-Certificate'];
+      return `<div class="s-block n26" style="padding:${h26.secPad(vp)};"><div style="padding:${h26.pad(vp)};display:grid;${d?'grid-template-columns:repeat(4,minmax(0,1fr));':''}gap:${d?0:12}px;">
+        ${items.map((x, k) => `<div style="display:flex;gap:16px;align-items:center;padding:${d?'0 24px':'12px 0'};${d && k ? `border-left:1px solid ${h26.redLight};` : (!d ? 'border-bottom:1px solid #eee;' : '')}"><span style="color:${h26.red};">✦</span><span style="${h26.H(vp, 3)}">${x}</span></div>`).join('')}
+      </div></div>`;
+    }
+  },
+});
+
+const NGG_2026_HOME = ['h26_hero','h26_intro','h26_perfect','h26_trio','h26_rolex_wom','h26_featured','h26_seasonal','h26_brands','h26_rolex_oyster','h26_articles','h26_discover','h26_member','h26_heritage','footer'];
+
+/* ---- Copy-safe zone + nav overlays drawn on placeholders ---- */
+const SAFE_RECT = {
+  d: {
+    left:   'left:5.5%;top:36%;width:44%;height:44%;',
+    right:  'left:52%;top:28%;width:42%;height:44%;',
+    center: 'left:18%;top:15%;width:64%;height:70%;',
+    bottom: 'left:5%;bottom:10%;width:90%;height:30%;',
+  },
+  m: {
+    left:   'left:5%;top:45%;width:60%;height:40%;',
+    right:  'left:35%;top:45%;width:60%;height:40%;',
+    center: 'left:8%;top:18%;width:84%;height:64%;',
+    bottom: 'left:5%;bottom:6%;width:90%;height:34%;',
+  },
+};
+function guidesHtml(sec, imgIdx, vp, spec) {
+  if (!state.guides || spec.w == null || !SECTIONS[sec.sectionId] || SECTIONS[sec.sectionId].cat !== 'ngg26') return '';
+  const sh = getShoot(sec, imgIdx);
+  const k = isDesk(vp) ? 'd' : 'm';
+  const zone = k === 'd' ? sh.safeD : sh.safeM;
+  let h = '';
+  if (zone && zone !== 'none' && SAFE_RECT[k][zone]) {
+    h += `<div class="g-safe" style="${SAFE_RECT[k][zone]}"><span>COPY</span></div>`;
+  }
+  if (spec.nav) h += `<div class="g-nav" style="height:${isDesk(vp) ? 80 : 56}px;"><span>NAV OVERLAY</span></div>`;
+  const label = (SHOT_TYPES[sh.shot] || {})[state.lang] || sh.shot;
+  h += `<div class="g-shot ${sh.shot === 'supplied' ? 'is-supplied' : ''}">${escapeHtml(label)}${sh.status === 'final' ? ' · FINAL' : ''}</div>`;
+  return h;
+}
+
+/* ---- Shot list CSV (one row per image slot × device class) ---- */
+function buildShotList() {
+  const L = state.lang;
+  const rows = [['#', 'Section', 'Slot', 'Device', 'Ratio', 'Deliver (px)', 'Shot type', 'Talent', 'Copy-safe zone', 'Brief', 'Mood ref uploaded', 'Status']];
+  let n = 0;
+  state.layout.forEach((inst, si) => {
+    const def = SECTIONS[inst.sectionId];
+    if (!def || !def.images) return;
+    def.images.forEach((spec, i) => {
+      const sh = getShoot(inst, i);
+      const slot = normalizeImageSlot(inst.images[i]);
+      [['desktop', 'Desktop (≥1024)', 'd'], ['mobile', 'Mobile + tablet (<1024)', 'm']].forEach(([vp, label, k]) => {
+        const e = getImageSpec(inst, i, vp);
+        const g = (a, b) => b ? g(b, a % b) : a;
+        const gg = g(e.w, e.h);
+        const has = vp === 'desktop' ? !!slot.desktop : !!(slot.mobile || slot.tablet);
+        rows.push([++n, `${si + 1}. ${def.name[L]}`, spec.name, label, `${e.w / gg}:${e.h / gg}`, `${e.w}×${e.h}`,
+          (SHOT_TYPES[sh.shot] || {})[L] || sh.shot, (TALENT[sh.talent] || {})[L] || sh.talent,
+          (SAFE_ZONES[k === 'd' ? sh.safeD : sh.safeM] || {})[L] || '', sh.brief || spec['note_' + L] || '',
+          has ? 'Y' : 'N', sh.shot === 'supplied' ? 'supplied' : sh.status]);
+      });
+    });
+  });
+  return rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+}
+function downloadShotList() {
+  if (!state.layout.some(x => (SECTIONS[x.sectionId].images || []).length)) { toast(t('toast_shotlist_empty')); return; }
+  const blob = new Blob(['﻿' + buildShotList()], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ngg-shot-list-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(t('toast_shotlist'), 'success');
+}
+
+
 const NGG_DEFAULT = ['header','hero','cta_banner','promo_text_split','product_grid_4','square_grid_3','sub_banner','product_grid_4','feature_image_text','logo_strip','promo_text_split','sub_banner','blog_cards','feature_image_text','feature_grid_3','cta_banner','feature_grid_3','cta_banner','footer'];
 
 /* ============================================================
@@ -2459,6 +3159,12 @@ const NGG_DEFAULT = ['header','hero','cta_banner','promo_text_split','product_gr
    ============================================================ */
 const TEMPLATES = {
   homepage: [
+    {
+      id: 'ngg-2026-home',
+      name: { en: 'NGG 2026 Homepage (Shoot)', th: 'NGG หน้าแรก 2026 (วางแผนถ่าย)' },
+      desc: { en: 'Matches the 2026 web prototype 1:1 — real crops per device, copy-safe zones and shot brief per image', th: 'ตรงกับ prototype เว็บ 2026 — สัดส่วนจริงแยก device, safe zone ข้อความ และ brief การถ่ายต่อรูป' },
+      sections: NGG_2026_HOME,
+    },
     {
       id: 'ngg-default',
       name: { en: 'NGG Default', th: 'NGG ค่าเริ่มต้น' },
@@ -2543,7 +3249,7 @@ const TEMPLATES = {
 /* Sections suited to each page type. Sections not in the list will be
    dimmed (or hidden) in the library when the corresponding filter is on. */
 const PAGE_TYPE_SECTIONS = {
-  homepage: ['header','hero','hero_centered','hero_split','sub_banner','product_grid_4','promo_split','promo_text_split','square_grid_3','feature_image_text','logo_strip','tall_grid_3','feature_grid_3','text_section','footer','blog_cards','gallery_grid','testimonials','newsletter','cta_banner','nav_bar'],
+  homepage: [...NGG_2026_HOME,'header','hero','hero_centered','hero_split','sub_banner','product_grid_4','promo_split','promo_text_split','square_grid_3','feature_image_text','logo_strip','tall_grid_3','feature_grid_3','text_section','footer','blog_cards','gallery_grid','testimonials','newsletter','cta_banner','nav_bar'],
   landing:  ['nav_bar','hero_centered','hero_split','hero','features_bento','stats','testimonials','faq_accordion','cta_banner','newsletter','pricing_3tier','contact_form','team_grid','text_section','dashboard_stats','footer'],
   listing:  ['header','breadcrumbs','sub_banner','text_section','feature_image_text','promo_split','square_grid_3','promo_text_split','filter_bar','product_grid_4','pagination','footer','logo_strip','tall_grid_3','feature_grid_3'],
 };
@@ -2572,6 +3278,9 @@ function deleteCustomTemplate(id) {
 
 /* Schematic mini-preview shapes for each section. Used in template cards. */
 const MINI_SHAPE = {
+  h26_hero: 'image-tall', h26_intro: 'image-mid', h26_perfect: 'split-half', h26_trio: 'tall-3',
+  h26_rolex_wom: 'image-mid', h26_featured: 'grid-4', h26_seasonal: 'split-half', h26_brands: 'split-half',
+  h26_rolex_oyster: 'image-mid', h26_articles: 'cards-3', h26_discover: 'image-mid', h26_member: 'bar-mid', h26_heritage: 'bar-stats',
   header: 'bar-thin', nav_bar: 'bar-thin',
   hero: 'image-tall', hero_centered: 'image-tall-center', hero_split: 'split',
   sub_banner: 'image-mid',
@@ -2589,6 +3298,9 @@ const MINI_SHAPE = {
 
 /* ---- Library card thumbnails: detailed schematic per section archetype ---- */
 const LIB_THUMB = {
+  h26_hero: 'hero', h26_intro: 'banner', h26_perfect: 'split', h26_trio: 'grid-3-tall',
+  h26_rolex_wom: 'banner', h26_featured: 'grid-4', h26_seasonal: 'split', h26_brands: 'split',
+  h26_rolex_oyster: 'banner', h26_articles: 'cards-3', h26_discover: 'banner', h26_member: 'cta', h26_heritage: 'stats',
   header: 'nav', nav_bar: 'nav',
   hero: 'hero', hero_centered: 'hero',
   hero_split: 'split-visual',
@@ -2683,6 +3395,7 @@ const state = {
   search: '',
   inspectorDevice: 'desktop',
   zoom: 1,
+  guides: true,           // copy-safe / nav overlays on 2026 placeholders
   pageType: null,         // 'homepage' | 'landing' | 'custom' | null
   ptFilter: true,         // dim sections that don't match pageType
   welcomePT: 'homepage',  // active tab in welcome modal
@@ -2748,9 +3461,11 @@ function getImageData(inst, i, vp) {
 function getImageSpec(inst, i, vp) {
   vp = vp || 'desktop';
   const def = SECTIONS[inst.sectionId];
-  const baseSpec = def && def.images ? def.images[i] : null;
+  let baseSpec = def && def.images ? def.images[i] : null;
   const slot = inst.images[i];
   if (!baseSpec) return null;
+  /* 2026 sections carry a separate mobile crop (used by tablet + mobile, <1024) */
+  if (vp !== 'desktop' && baseSpec.m) baseSpec = Object.assign({}, baseSpec, { w: baseSpec.m.w, h: baseSpec.m.h });
   if (!slot || !slot.ratio) return baseSpec;
   const ov = slot.ratio[vp] || (vp !== 'desktop' ? slot.ratio.desktop : null);
   if (ov && ov.w && ov.h) {
@@ -2761,6 +3476,11 @@ function getImageSpec(inst, i, vp) {
 
 /* Migrate legacy or partial image slots into the variant shape. */
 function normalizeImageSlot(raw) {
+  const out = _normalizeImageSlot(raw);
+  if (raw && raw.shoot) out.shoot = Object.assign({}, raw.shoot);
+  return out;
+}
+function _normalizeImageSlot(raw) {
   if (!raw) return makeImageSlot();
   if (raw.dataUrl) {
     return { desktop: { dataUrl: raw.dataUrl, w: raw.w, h: raw.h }, tablet: null, mobile: null, ratio: { desktop: null, tablet: null, mobile: null } };
@@ -2815,6 +3535,7 @@ function redo() {
   toast(t('toast_redo'));
 }
 
+let _quotaWarned = false;
 function persist() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -2822,8 +3543,13 @@ function persist() {
       lang: state.lang,
       theme: state.theme,
       pageType: state.pageType,
+      guides: state.guides,
     }));
-  } catch (e) { /* quota exceeded etc. */ }
+    _quotaWarned = false;
+  } catch (e) {
+    /* quota exceeded — uploaded mood images are stored in localStorage */
+    if (!_quotaWarned) { _quotaWarned = true; toast(t('toast_quota'), 'error'); }
+  }
 }
 function loadPersisted() {
   try {
@@ -2833,6 +3559,7 @@ function loadPersisted() {
     if (data.lang) state.lang = data.lang;
     if (data.theme) state.theme = data.theme;
     if (data.pageType) state.pageType = data.pageType;
+    if (typeof data.guides === 'boolean') state.guides = data.guides;
     if (Array.isArray(data.layout) && data.layout.length > 0) {
       state.layout = data.layout.filter(x => SECTIONS[x.sectionId]);
       state.layout.forEach(inst => {
@@ -2873,7 +3600,7 @@ function renderLibrary() {
   const isDim = (id) => ptList ? !ptList.includes(id) : false;
 
   // group by category
-  const byCat = { ngg: [], generic: [] };
+  const byCat = { ngg26: [], ngg: [], generic: [] };
   ids.forEach(id => byCat[SECTIONS[id].cat].push(id));
 
   let html = '';
@@ -2897,7 +3624,7 @@ function renderLibrary() {
   };
 
   if (cat === 'all') {
-    html = renderGroup('ngg', byCat.ngg) + renderGroup('generic', byCat.generic);
+    html = renderGroup('ngg26', byCat.ngg26) + renderGroup('ngg', byCat.ngg) + renderGroup('generic', byCat.generic);
   } else {
     html = renderGroup(cat, byCat[cat]);
   }
@@ -3007,6 +3734,18 @@ function renderViewport(vpName) {
     });
   });
 
+  // builder-only slide switchers (hero carousel, brand slider)
+  frame.querySelectorAll('.b-slide-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const inst = state.layout.find(x => x.id === btn.dataset.inst);
+      if (!inst) return;
+      inst.ui = Object.assign({}, inst.ui, { slide: parseInt(btn.dataset.slide, 10) });
+      state.selectedId = inst.id;
+      render();
+    });
+  });
+
   // attach placeholder upload handlers
   frame.querySelectorAll('.ph').forEach(ph => {
     const instId = ph.dataset.inst;
@@ -3058,6 +3797,22 @@ function clearDropIndicators() {
 /* ============================================================
    RENDER: Inspector
    ============================================================ */
+function shootFieldsHtml(inst, i) {
+  const sh = getShoot(inst, i);
+  const L = state.lang;
+  const sel = (field, map, val) => `<select class="ratio-preset" data-shoot="${field}" data-i="${i}">${Object.entries(map).map(([k, v]) => `<option value="${k}" ${k === val ? 'selected' : ''}>${escapeHtml(v[L] || v.en)}</option>`).join('')}</select>`;
+  const row = (label, html) => `<div class="shoot-row"><label>${label}</label>${html}</div>`;
+  return `<div class="shoot-block">
+    <div class="ratio-label">${t('shoot_brief')}</div>
+    ${row(t('shot_type'), sel('shot', SHOT_TYPES, sh.shot))}
+    ${sh.shot === 'supplied' ? '' : `
+    ${row(t('talent'), sel('talent', TALENT, sh.talent))}
+    ${row(t('safe_d'), sel('safeD', SAFE_ZONES, sh.safeD))}
+    ${row(t('safe_m'), sel('safeM', SAFE_ZONES, sh.safeM))}
+    ${row(t('status'), sel('status', { mood: { en: t('status_mood'), th: t('status_mood') }, final: { en: t('status_final'), th: t('status_final') } }, sh.status))}
+    ${row(t('brief'), `<textarea class="text-input" data-shoot="brief" data-i="${i}" rows="3">${escapeHtml(sh.brief)}</textarea>`)}`}
+  </div>`;
+}
 let _lastInspectedId = null;
 function renderInspector() {
   const wrap = document.getElementById('inspector');
@@ -3095,7 +3850,8 @@ function renderInspector() {
       const slot = inst.images[i];
       const effSpec = getImageSpec(inst, i, dev);
       const ratio = (effSpec.w / effSpec.h).toFixed(2);
-      const baseRatio = (baseSpec.w / baseSpec.h).toFixed(2);
+      const devBase = (dev !== 'desktop' && baseSpec.m) ? baseSpec.m : baseSpec;
+      const baseRatio = (devBase.w / devBase.h).toFixed(2);
       const devOverride = slot.ratio[dev];                                   // override set on THIS device
       const inheritedOverride = !devOverride && dev !== 'desktop' ? slot.ratio.desktop : null; // inherited from Desktop
       const customActive = !!devOverride || !!inheritedOverride;
@@ -3161,7 +3917,7 @@ function renderInspector() {
 
         <div class="ratio-section">
           <div class="ratio-label">${t('image_ratio')} — ${devLabel[dev]}${inheritedOverride ? ` <span style="font-weight:400;font-style:italic;color:var(--text-subtle);">(${t('inherited_from_desktop')})</span>` : ''}</div>
-          <select class="ratio-preset" data-act="preset" data-inst="${inst.id}" data-i="${i}" data-base-w="${baseSpec.w}" data-base-h="${baseSpec.h}">
+          <select class="ratio-preset" data-act="preset" data-inst="${inst.id}" data-i="${i}" data-base-w="${devBase.w}" data-base-h="${devBase.h}">
             ${presetOptions}
           </select>
           <div class="ratio-inputs">
@@ -3172,6 +3928,7 @@ function renderInspector() {
           </div>
         </div>
 
+        ${def.cat === 'ngg26' ? shootFieldsHtml(inst, i) : ''}
         ${(baseSpec['note_'+state.lang]) ? `<div class="image-note">${escapeHtml(baseSpec['note_'+state.lang])}</div>` : ''}
       </div>`;
     }).join('');
@@ -3292,6 +4049,18 @@ function renderInspector() {
       if (w > 0 && h > 0) setCustomRatio(id, i, w, h);
     });
   });
+  wrap.querySelectorAll('[data-shoot]').forEach(el => {
+    const ev = el.tagName === 'TEXTAREA' ? 'blur' : 'change';
+    el.addEventListener(ev, () => {
+      const i = parseInt(el.dataset.i, 10);
+      const slot = inst.images[i] = normalizeImageSlot(inst.images[i]);
+      const cur = getShoot(inst, i)[el.dataset.shoot];
+      if (cur === el.value) return;
+      pushHistory();
+      slot.shoot = Object.assign({}, slot.shoot, { [el.dataset.shoot]: el.value });
+      render();
+    });
+  });
   const noteEl = document.getElementById('instance-note');
   if (noteEl) {
     noteEl.addEventListener('input', () => {
@@ -3379,6 +4148,7 @@ function renderTopbar() {
   document.querySelectorAll('.lang-toggle button').forEach(b => b.classList.toggle('active', b.dataset.langSet === state.lang));
   document.querySelectorAll('.theme-toggle button').forEach(b => b.classList.toggle('active', b.dataset.themeSet === state.theme));
   document.querySelectorAll('.lib-tab').forEach(b => b.classList.toggle('active', b.dataset.cat === state.cat));
+  document.getElementById('btn-guides').classList.toggle('active', !!state.guides);
   document.querySelectorAll('.vp-tab').forEach(b => b.classList.toggle('active', b.dataset.vp === state.vp));
 
   // viewport visibility
@@ -3451,7 +4221,7 @@ function phEl(sec, imgIdx, lang, vp) {
     }
     return `<div class="ph has-image" style="${aspectStyle}" data-inst="${sec.id}" data-imgidx="${imgIdx}">
       <img src="${data.dataUrl}" alt="">
-      ${warnBadge}${fallbackBadge}
+      ${warnBadge}${fallbackBadge}${guidesHtml(sec, imgIdx, vp, spec)}
       <div class="ph-img-tools">
         <button class="ph-img-btn" data-action="replace" title="Replace">↺</button>
         <button class="ph-img-btn" data-action="remove" title="Remove">✕</button>
@@ -3464,7 +4234,7 @@ function phEl(sec, imgIdx, lang, vp) {
     <div class="ph-size">${spec.w} × ${spec.h}</div>
     <div class="ph-meta">${ratio}:1 · ${spec.format} · ${vp}</div>
     ${note ? `<div class="ph-note">${escapeHtml(note)}</div>` : ''}
-    <div class="ph-hint">${t('hint_dblclick')}</div>
+    <div class="ph-hint">${t('hint_dblclick')}</div>${guidesHtml(sec, imgIdx, vp, spec)}
   </div>`;
 }
 
@@ -3500,9 +4270,19 @@ function readImageFile(file, instId, imgIdx, device) {
     img.onload = () => {
       const inst = state.layout.find(x => x.id === instId);
       if (!inst) return;
+      /* Mood boards hold many photos and everything lives in localStorage (~5 MB),
+         so store a 1600px JPEG preview. w/h keep the original ratio for the warning. */
+      let stored = dataUrl;
+      const MAX = 1600, sc = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+      if (!/^data:image\/svg/.test(dataUrl)) {
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        stored = c.toDataURL('image/jpeg', 0.82);
+      }
       pushHistory();
       inst.images[imgIdx] = normalizeImageSlot(inst.images[imgIdx]);
-      inst.images[imgIdx][device] = { dataUrl, w: img.naturalWidth, h: img.naturalHeight };
+      inst.images[imgIdx][device] = { dataUrl: stored, w: img.naturalWidth, h: img.naturalHeight };
       render();
       toast(t('toast_image_uploaded'), 'success');
     };
@@ -4055,6 +4835,8 @@ function bindEvents() {
     renderLibrary();
   });
   document.getElementById('btn-export').addEventListener('click', () => openModal('export'));
+  document.getElementById('btn-shotlist').addEventListener('click', downloadShotList);
+  document.getElementById('btn-guides').addEventListener('click', () => { state.guides = !state.guides; render(); });
   document.getElementById('btn-import').addEventListener('click', () => openModal('import'));
   document.getElementById('btn-undo').addEventListener('click', undo);
   document.getElementById('btn-redo').addEventListener('click', redo);
